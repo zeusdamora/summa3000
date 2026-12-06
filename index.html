@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUMMA-3000</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Orbitron', 'Space Grotesk', 'sans-serif'],
+            grotesk: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            hud: {
+              bg: '#0E1216',
+              panel: '#121820',
+              card: '#161E28',
+              border: '#203042',
+              cyan: '#00D8FF',
+              cyanBright: '#38E8FF',
+              cyanDim: 'rgba(0, 216, 255, 0.14)',
+              amber: '#F59E0B',
+              emerald: '#34D399',
+              rose: '#FB7185',
+              text: '#E6F1F8',
+              muted: '#7D92A6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0E1216;
+      color: #E6F1F8;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .hud-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle 540px at 50% 42%, rgba(0, 216, 255, 0.055), transparent 72%),
+        linear-gradient(180deg, #0D1115 0%, #10151B 50%, #0C1014 100%);
+    }
+
+    .hud-glow-text {
+      color: #29E3FF;
+      text-shadow:
+        0 0 8px rgba(0, 216, 255, 0.55),
+        0 0 22px rgba(0, 216, 255, 0.25);
+      letter-spacing: 0.22em;
+    }
+
+    /* Glowing Cross Emblem */
+    .cross-emblem-wrap {
+      filter: drop-shadow(0 0 8px rgba(0, 216, 255, 0.5));
+      transition: filter 0.3s ease, transform 0.3s ease;
+    }
+    .cross-emblem-wrap:hover {
+      filter: drop-shadow(0 0 14px rgba(0, 216, 255, 0.85));
+      transform: scale(1.05);
+    }
+
+    .hud-panel {
+      background: rgba(17, 23, 31, 0.88);
+      border: 1px solid rgba(0, 216, 255, 0.16);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+    .hud-subpanel {
+      background: rgba(21, 29, 39, 0.82);
+      border: 1px solid rgba(125, 146, 166, 0.18);
+    }
+
+    /* Slide-out Drawer Transitions */
+    #nav-drawer {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #nav-drawer-overlay {
+      transition: opacity 0.25s ease;
+    }
+
+    .hud-track {
+      height: 3px;
+      background: rgba(0, 216, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hud-bar-indeterminate {
+      height: 100%;
+      width: 42%;
+      background: linear-gradient(90deg, transparent, #00D8FF, #67F0FF, #00D8FF, transparent);
+      box-shadow: 0 0 10px rgba(0, 216, 255, 0.7);
+      animation: hudSweep 1.5s ease-in-out infinite;
+    }
+    @keyframes hudSweep {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(275%); }
+    }
+
+    .prose-hud h1, .prose-hud h2, .prose-hud h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      margin-top: 1.3em;
+      margin-bottom: 0.45em;
+    }
+    .prose-hud h1 { font-size: 1.45rem; color: #38E8FF; }
+    .prose-hud h2 { font-size: 1.18rem; color: #29E3FF; border-bottom: 1px solid rgba(0, 216, 255, 0.16); padding-bottom: 0.25rem; }
+    .prose-hud h3 { font-size: 1rem; color: #E6F1F8; }
+    .prose-hud p { margin-bottom: 0.85em; line-height: 1.72; color: #DCE8F2; }
+    .prose-hud ul, .prose-hud ol { margin-bottom: 0.95em; padding-left: 1.35em; color: #DCE8F2; }
+    .prose-hud ul { list-style-type: disc; }
+    .prose-hud ol { list-style-type: decimal; }
+    .prose-hud li { margin-bottom: 0.4em; line-height: 1.65; }
+    .prose-hud strong { color: #67F0FF; font-weight: 600; }
+    .prose-hud blockquote {
+      border-left: 2.5px solid #00D8FF;
+      background: rgba(0, 216, 255, 0.07);
+      padding: 0.6rem 1rem;
+      margin: 0.9rem 0;
+      border-radius: 0 0.4rem 0.4rem 0;
+      color: #BAE6FD;
+      font-style: italic;
+    }
+    .prose-hud code {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(10, 14, 19, 0.9);
+      padding: 0.14rem 0.38rem;
+      border-radius: 0.25rem;
+      font-size: 0.85em;
+      color: #38E8FF;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0E1216; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 216, 255, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 216, 255, 0.5); }
+
+    #mindmap-viewport {
+      touch-action: none;
+      cursor: grab;
+      background-image: radial-gradient(rgba(0, 216, 255, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    #mindmap-viewport:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400/25 selection:text-cyan-200">
+  <div class="hud-backdrop"></div>
+
+  <!-- SLIDE-OUT MENU BACKDROP -->
+  <div id="nav-drawer-overlay" class="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs opacity-0 pointer-events-none"></div>
+
+  <!-- SLIDE-OUT SIDEBAR MENU -->
+  <aside id="nav-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-64 bg-[#0D1218]/95 backdrop-blur-md border-r border-cyan-400/25 shadow-[12px_0_40px_rgba(0,0,0,0.65)] -translate-x-full flex flex-col justify-between p-5" aria-label="Slideable Menu">
+    <div class="space-y-6">
+      <div class="flex items-center justify-between pb-3 border-b border-cyan-400/15">
+        <span class="font-display font-bold text-xs tracking-[0.2em] text-cyan-300 uppercase">Navigation</span>
+        <button id="close-drawer-btn" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-cyan-300 hover:bg-slate-800/70 transition-all" aria-label="Close Menu">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="flex flex-col gap-2">
+        <button data-tab="upload" class="nav-btn active w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 bg-cyan-400/15 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(0,216,255,0.14)]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          <span>Upload</span>
+        </button>
+        <button data-tab="summary" class="nav-btn w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Summary</span>
+        </button>
+        <button data-tab="council" class="nav-btn w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>AI Council</span>
+        </button>
+        <button data-tab="mindmap" class="nav-btn w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/></svg>
+          <span>Mind Map</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pt-4 border-t border-cyan-400/15">
+      <button id="open-key-modal" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono tracking-wider flex items-center justify-between bg-[#0A0E13] hover:bg-[#141C25] border border-cyan-400/25 transition-all">
+        <span class="flex items-center gap-2">
+          <span id="key-status-dot" class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00D8FF]"></span>
+          <span id="key-status-label" class="text-slate-300">KEY ACTIVE</span>
+        </span>
+        <span class="text-cyan-400/70 text-[10px]">EDIT</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- TOP BAR: SLIDE MENU TRIGGER LEFT | CHRISTIAN CROSS LOGO TOP RIGHT -->
+  <header class="relative z-20 w-full px-4 sm:px-7 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button id="open-drawer-btn" class="h-10 px-3.5 rounded-xl bg-[#11171F]/90 hover:bg-[#17202B] border border-cyan-400/25 hover:border-cyan-400/55 text-cyan-300 flex items-center gap-2.5 transition-all shadow-[0_0_16px_rgba(0,216,255,0.08)]" aria-label="Open Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+        <span id="current-page-label" class="font-mono text-xs tracking-[0.18em] uppercase text-slate-200">Upload</span>
+      </button>
+    </div>
+
+    <!-- Top-Right Corner: Christian Cross Emblem -->
+    <button onclick="switchTab('upload')" class="cross-emblem-wrap ml-auto focus:outline-none cursor-pointer" title="SUMMA-3000">
+      <svg class="w-12 h-12" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="crossHalo" cx="50%" cy="42%" r="50%">
+            <stop offset="0%" stop-color="#67F0FF" stop-opacity="0.35"/>
+            <stop offset="60%" stop-color="#00D8FF" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="#00D8FF" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="crossBeam" x1="26" y1="10" x2="26" y2="42" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#E0FBFF"/>
+            <stop offset="50%" stop-color="#38E8FF"/>
+            <stop offset="100%" stop-color="#00D8FF"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer HUD Medallion Ring -->
+        <circle cx="26" cy="26" r="23" stroke="rgba(0, 216, 255, 0.35)" stroke-width="1.5" fill="rgba(11, 16, 22, 0.88)"/>
+        <circle cx="26" cy="26" r="20" stroke="#00D8FF" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="3 3"/>
+        <circle cx="26" cy="26" r="18" fill="url(#crossHalo)"/>
+
+        <!-- Latin Christian Cross (Vertical Beam + Higher Horizontal Crossbeam) -->
+        <path
+          d="M23.75 10.5H28.25V18.75H36.5V23.25H28.25V41.5H23.75V23.25H15.5V18.75H23.75V10.5Z"
+          fill="url(#crossBeam)"
+          stroke="#BAE6FD"
+          stroke-width="0.9"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
+  </header>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pb-8 flex flex-col">
+    <div id="status-banner" class="hidden mb-5 px-4 py-3 rounded-xl text-xs font-mono tracking-wider bg-[#11171F] border border-cyan-400/25 text-cyan-200 space-y-2"></div>
+
+    <main class="flex-1">
+      <!-- ==================== PAGE 1: UPLOAD ==================== -->
+      <section id="page-upload" class="tab-page space-y-5">
+        <div class="hud-panel rounded-2xl p-6 sm:p-8 space-y-6">
+          <div class="text-center space-y-1.5 pb-2">
+            <h1 class="font-display font-bold text-2xl sm:text-3xl hud-glow-text">
+              S.U.M.M.A-3000
+            </h1>
+            <p class="font-mono text-[11px] tracking-[0.26em] text-slate-400 uppercase">
+              SYNTHESIS • COUNCIL • CONCEPT MAPPING
+            </p>
+            <div id="loaded-source-pill" class="hidden pt-2 justify-center">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono bg-cyan-400/10 text-cyan-300 border border-cyan-400/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                <span id="loaded-source-name">SOURCE READY</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label for="url-input" class="block font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">
+              YouTube or Article Link
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="url-input"
+                type="url"
+                placeholder="https://www.youtube.com/watch?v=... or https://..."
+                class="flex-1 bg-[#0B0F14] border border-slate-700/80 focus:border-cyan-400/70 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500 font-mono"
+              />
+              <label class="cursor-pointer px-4 py-3 rounded-xl bg-[#161E28] hover:bg-[#1D2836] border border-cyan-400/25 text-xs font-mono tracking-wider uppercase text-cyan-200 flex items-center justify-center gap-2 transition-all shrink-0">
+                <span id="file-label">Attach File</span>
+                <input id="file-input" type="file" accept=".pdf,.txt,.md,.csv,.json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="text-input" class="block font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">
+                Text / Essay / Notes
+              </label>
+              <button id="clear-input-btn" class="font-mono text-[11px] tracking-wider uppercase text-slate-400 hover:text-rose-300 transition-colors">
+                Clear
+              </button>
+            </div>
+            <textarea
+              id="text-input"
+              rows="7"
+              placeholder="Paste text, essay, article, or notes..."
+              class="w-full bg-[#0B0F14] border border-slate-700/80 focus:border-cyan-400/70 focus:outline-none rounded-xl p-4 text-sm text-slate-100 placeholder-slate-500 leading-relaxed resize-y"
+            ></textarea>
+          </div>
+
+          <div class="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-1 bg-[#0B0F14] p-1 rounded-xl border border-slate-800">
+              <button data-depth="jock" class="depth-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs font-mono tracking-wider uppercase transition-all text-slate-400 hover:text-cyan-200">
+                Jock
+              </button>
+              <button data-depth="nerd" class="depth-btn active flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs font-mono tracking-wider uppercase transition-all bg-cyan-400/15 text-cyan-300 border border-cyan-400/40">
+                Nerd
+              </button>
+              <button data-depth="professor" class="depth-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs font-mono tracking-wider uppercase transition-all text-slate-400 hover:text-cyan-200">
+                Professor
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button id="btn-run-mindmap" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-[#141E29] hover:bg-[#1A2736] text-cyan-300 border border-cyan-400/35 text-xs font-mono font-semibold tracking-wider uppercase transition-all">
+                Mind Map
+              </button>
+              <button id="btn-run-summary" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-[#090D12] font-mono font-bold text-xs tracking-wider uppercase shadow-[0_0_20px_rgba(0,216,255,0.35)] transition-all">
+                Summarize
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2: SUMMARY ==================== -->
+      <section id="page-summary" class="tab-page hidden space-y-5">
+        <div class="hud-panel rounded-2xl p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-1 bg-[#0B0F14] p-1 rounded-xl border border-slate-800">
+              <button data-depth="jock" class="depth-btn-sync px-3.5 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all text-slate-400 hover:text-cyan-200">
+                Jock
+              </button>
+              <button data-depth="nerd" class="depth-btn-sync active px-3.5 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all bg-cyan-400/15 text-cyan-300 border border-cyan-400/40">
+                Nerd
+              </button>
+              <button data-depth="professor" class="depth-btn-sync px-3.5 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all text-slate-400 hover:text-cyan-200">
+                Professor
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-regenerate-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
+                Regenerate
+              </button>
+              <button id="btn-copy-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
+                Copy
+              </button>
+              <button id="btn-export-md" class="px-3.5 py-1.5 rounded-lg bg-cyan-400/15 hover:bg-cyan-400/25 text-xs font-mono uppercase tracking-wider text-cyan-300 border border-cyan-400/35 transition-all">
+                .MD
+              </button>
+            </div>
+          </div>
+
+          <div id="summary-meta" class="hidden text-[11px] font-mono tracking-wider text-slate-400 flex flex-wrap items-center gap-3"></div>
+
+          <div id="summary-output" class="prose-hud min-h-[260px]">
+            <div class="h-60 flex flex-col items-center justify-center text-center text-slate-500 font-mono text-xs tracking-wider uppercase">
+              <p>Awaiting input in <button onclick="switchTab('upload')" class="text-cyan-400 underline">Upload</button></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 3: AI COUNCIL ==================== -->
+      <section id="page-council" class="tab-page hidden space-y-5">
+        <div class="hud-panel rounded-2xl p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display font-bold text-base sm:text-lg tracking-[0.16em] text-cyan-300 uppercase">
+              AI Council
+            </h2>
+            <label class="flex items-center gap-2 text-xs font-mono text-slate-400 cursor-pointer select-none">
+              <input id="council-use-source" type="checkbox" checked class="rounded bg-[#0B0F14] border-slate-700 text-cyan-400 focus:ring-cyan-400" />
+              <span>Use loaded source</span>
+            </label>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="council-prompt"
+              type="text"
+              placeholder="Enter an idea or question for the 5 minds..."
+              class="flex-1 bg-[#0B0F14] border border-slate-700/80 focus:border-cyan-400/70 focus:outline-none rounded-xl px-4 py-3 text-sm text-slate-100 placeholder-slate-500"
+            />
+            <button id="btn-convene-council" class="px-6 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-[#090D12] font-mono font-bold text-xs tracking-wider uppercase shadow-[0_0_20px_rgba(0,216,255,0.3)] transition-all shrink-0">
+              Convene
+            </button>
+          </div>
+
+          <div id="council-consensus-box" class="hidden rounded-2xl p-5 bg-[#0C1520] border border-cyan-400/45 shadow-[0_0_24px_rgba(0,216,255,0.08)] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-cyan-300 font-semibold">Final Consensus</span>
+            </div>
+            <div id="council-consensus-text" class="prose-hud text-sm text-slate-100"></div>
+          </div>
+
+          <div id="council-members-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 4: MIND MAP ==================== -->
+      <section id="page-mindmap" class="tab-page hidden space-y-4">
+        <div class="hud-panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-display font-bold text-sm sm:text-base tracking-[0.16em] text-cyan-300 uppercase">
+              Concept Map
+            </h2>
+            <div class="flex items-center gap-2">
+              <button id="btn-generate-map" class="px-3.5 py-1.5 rounded-lg bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-300 border border-cyan-400/40 text-xs font-mono uppercase tracking-wider transition-all">
+                Generate
+              </button>
+              <button id="btn-reset-zoom" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-300 border border-slate-700">
+                Center
+              </button>
+              <button id="btn-export-png" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-300 border border-slate-700">
+                PNG
+              </button>
+            </div>
+          </div>
+
+          <div class="relative rounded-xl border border-cyan-400/20 bg-[#0B0F14] overflow-hidden h-[520px]" id="mindmap-viewport">
+            <svg id="mindmap-svg" class="w-full h-full select-none">
+              <g id="mindmap-stage"></g>
+            </svg>
+
+            <div id="mindmap-empty" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <p class="text-xs font-mono uppercase tracking-widest text-slate-500">Click Generate to map concepts</p>
+            </div>
+
+            <div id="node-inspector" class="hidden absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-md hud-panel rounded-xl p-3.5 text-xs space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="inspector-title" class="font-display font-bold text-cyan-300 text-xs tracking-wider uppercase"></span>
+                <button id="close-inspector" class="text-slate-400 hover:text-white">✕</button>
+              </div>
+              <p id="inspector-detail" class="text-slate-200 leading-relaxed"></p>
+              <p id="inspector-quote" class="font-mono text-[11px] text-cyan-300/80 italic"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- API KEY MODAL -->
+  <div id="key-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hud-panel rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-sm tracking-[0.16em] text-cyan-300 uppercase">Gemini API Key</h3>
+        <button id="close-key-modal" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <input
+        id="api-key-input"
+        type="password"
+        placeholder="Paste API Key..."
+        class="w-full bg-[#0B0F14] border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl px-4 py-3 text-sm font-mono text-slate-100"
+      />
+      <div class="flex items-center justify-end gap-2">
+        <button id="reset-default-key-btn" class="px-3.5 py-2 rounded-lg text-xs font-mono uppercase text-slate-300 hover:bg-slate-800">Reset Default</button>
+        <button id="save-key-btn" class="px-5 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#090D12] font-mono font-bold text-xs uppercase">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DEFAULT KEY & COMPATIBLE MODEL DISCOVERY + FALLBACK
+    // =========================================================================
+    const DEFAULT_API_KEY = 'AQ.Ab8RN6JnlKlbMrpstvknaz8uj_rEJRUghfxzE71RPY0FZutcjw';
+
+    const PREFERRED_MODELS = [
+      { model: 'gemini-3.8-flash', version: 'v1beta' },
+      { model: 'gemini-3.8-flash', version: 'v1' },
+      { model: 'gemini-3.7-flash', version: 'v1beta' },
+      { model: 'gemini-3.6-flash', version: 'v1beta' },
+      { model: 'gemini-3-flash-preview', version: 'v1beta' },
+      { model: 'gemini-3.1-pro-preview', version: 'v1beta' },
+      { model: 'gemini-4-hydrogen', version: 'v1beta' },
+      { model: 'gemini-4-neon', version: 'v1beta' },
+      { model: 'gemini-2.5-flash', version: 'v1beta' },
+      { model: 'gemini-2.5-flash-lite', version: 'v1beta' }
+    ];
+
+    const state = {
+      apiKey: localStorage.getItem('summa3000_gemini_key') || DEFAULT_API_KEY,
+      depth: 'nerd',
+      sourceText: '',
+      sourceTitle: '',
+      sourceType: '',
+      videoUri: '',
+      summaries: { jock: '', nerd: '', professor: '' },
+      mindMapData: null,
+      mapTransform: { x: 90, y: 260, scale: 0.95 },
+      discoveredModels: null
+    };
+
+    // =========================================================================
+    // SLIDEABLE DRAWER MENU LOGIC
+    // =========================================================================
+    const drawer = document.getElementById('nav-drawer');
+    const drawerOverlay = document.getElementById('nav-drawer-overlay');
+
+    function openDrawer() {
+      drawer.classList.remove('-translate-x-full');
+      drawerOverlay.classList.remove('opacity-0', 'pointer-events-none');
+    }
+
+    function closeDrawer() {
+      drawer.classList.add('-translate-x-full');
+      drawerOverlay.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    document.getElementById('open-drawer-btn').addEventListener('click', openDrawer);
+    document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+    drawerOverlay.addEventListener('click', closeDrawer);
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      const diff = touchEndX - touchStartX;
+      if (touchStartX < 36 && diff > 60) openDrawer();
+      if (diff < -60 && !drawer.classList.contains('-translate-x-full')) closeDrawer();
+    }, { passive: true });
+
+    // =========================================================================
+    // MODEL DISCOVERY & FALLBACK
+    // =========================================================================
+    function isCompatibleGenerateModel(modelId, supportedMethods = []) {
+      const id = modelId.toLowerCase();
+      const supportsGenerate = !supportedMethods.length || supportedMethods.includes('generateContent');
+      if (!supportsGenerate) return false;
+      const excluded = ['tts', 'live', 'image', 'imagen', 'veo', 'embedding', 'aqa', 'transcribe', 'robotics', 'computer-use'];
+      return !excluded.some(k => id.includes(k));
+    }
+
+    async function buildModelCandidates() {
+      const list = [...PREFERRED_MODELS];
+      const seen = new Set(list.map(x => `${x.version}:${x.model}`));
+
+      if (!state.discoveredModels && state.apiKey) {
+        const discovered = [];
+        for (const ver of ['v1beta', 'v1']) {
+          try {
+            const resp = await fetch(`https://generativelanguage.googleapis.com/${ver}/models?key=${encodeURIComponent(state.apiKey)}&pageSize=100`);
+            if (resp.ok) {
+              const json = await resp.json();
+              for (const m of (json.models || [])) {
+                const rawName = (m.name || '').replace(/^models\//, '');
+                const methods = m.supportedGenerationMethods || [];
+                if (rawName && isCompatibleGenerateModel(rawName, methods)) {
+                  discovered.push({ model: rawName, version: ver });
+                }
+              }
+            }
+          } catch (_) {}
+        }
+        discovered.sort((a, b) => {
+          const score = (s) => {
+            if (s.includes('3.8')) return 100;
+            if (s.includes('3.7')) return 95;
+            if (s.includes('3.6')) return 90;
+            if (s.includes('4-')) return 88;
+            if (s.includes('3-flash') || s.includes('3.1')) return 85;
+            if (s.includes('flash')) return 70;
+            if (s.includes('pro')) return 60;
+            return 40;
+          };
+          return score(b.model) - score(a.model);
+        });
+        state.discoveredModels = discovered;
+      }
+
+      if (Array.isArray(state.discoveredModels)) {
+        for (const item of state.discoveredModels) {
+          const key = `${item.version}:${item.model}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            list.push(item);
+          }
+        }
+      }
+
+      return list;
+    }
+
+    // =========================================================================
+    // UI HELPERS & NAVIGATION
+    // =========================================================================
+    function showBanner(msg, type = 'info') {
+      const el = document.getElementById('status-banner');
+      el.classList.remove('hidden', 'border-cyan-400/25', 'text-cyan-200', 'border-rose-500/40', 'text-rose-200', 'border-emerald-500/40', 'text-emerald-200');
+      if (type === 'error') {
+        el.classList.add('border-rose-500/40', 'text-rose-200');
+        el.innerHTML = `<div class="flex items-center justify-between gap-3"><span>${msg}</span><button onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-xs opacity-75 hover:opacity-100">✕</button></div>`;
+      } else if (type === 'success') {
+        el.classList.add('border-emerald-500/40', 'text-emerald-200');
+        el.innerHTML = `<div class="flex items-center justify-between gap-3"><span>${msg}</span><button onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-xs opacity-75 hover:opacity-100">✕</button></div>`;
+      } else {
+        el.classList.add('border-cyan-400/25', 'text-cyan-200');
+        el.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <span class="uppercase tracking-[0.2em]">${msg}</span>
+            <button onclick="this.parentElement.parentElement.classList.add('hidden')" class="text-xs opacity-75 hover:opacity-100">✕</button>
+          </div>
+          <div class="hud-track"><div class="hud-bar-indeterminate"></div></div>
+        `;
+      }
+    }
+
+    function hideBanner() {
+      document.getElementById('status-banner').classList.add('hidden');
+    }
+
+    const TAB_TITLES = {
+      upload: 'Upload',
+      summary: 'Summary',
+      council: 'AI Council',
+      mindmap: 'Mind Map'
+    };
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`page-${tabName}`).classList.remove('hidden');
+      document.getElementById('current-page-label').textContent = TAB_TITLES[tabName] || tabName;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-btn active w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 bg-cyan-400/15 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(0,216,255,0.14)]'
+          : 'nav-btn w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent';
+      });
+      closeDrawer();
+    }
+
+    function setDepth(depth) {
+      state.depth = depth;
+      document.querySelectorAll('.depth-btn, .depth-btn-sync').forEach(btn => {
+        const isActive = btn.dataset.depth === depth;
+        if (btn.classList.contains('depth-btn')) {
+          btn.className = isActive
+            ? 'depth-btn active flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs font-mono tracking-wider uppercase transition-all bg-cyan-400/15 text-cyan-300 border border-cyan-400/40'
+            : 'depth-btn flex-1 sm:flex-initial px-3.5 py-2 rounded-lg text-xs font-mono tracking-wider uppercase transition-all text-slate-400 hover:text-cyan-200';
+        } else {
+          btn.className = isActive
+            ? 'depth-btn-sync active px-3.5 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all bg-cyan-400/15 text-cyan-300 border border-cyan-400/40'
+            : 'depth-btn-sync px-3.5 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all text-slate-400 hover:text-cyan-200';
+        }
+      });
+    }
+
+    function updateKeyUI() {
+      const dot = document.getElementById('key-status-dot');
+      const label = document.getElementById('key-status-label');
+      if (state.apiKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00D8FF]';
+        label.textContent = 'KEY ACTIVE';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        label.textContent = 'NO KEY';
+      }
+    }
+
+    // =========================================================================
+    // DETERMINISTIC YOUTUBE & WEB EXTRACTION (MULTI-STAGE, ZERO HALLUCINATION)
+    // =========================================================================
+    function extractYouTubeVideoId(url) {
+      try {
+        const parsed = new URL(url.trim());
+        const host = parsed.hostname.replace(/^www\./, '');
+        if (host === 'youtu.be') {
+          return parsed.pathname.slice(1).split('/')[0];
+        }
+        if (host.endsWith('youtube.com')) {
+          if (parsed.pathname === '/watch') return parsed.searchParams.get('v');
+          if (parsed.pathname.startsWith('/shorts/')) return parsed.pathname.split('/')[2];
+          if (parsed.pathname.startsWith('/embed/')) return parsed.pathname.split('/')[2];
+          if (parsed.pathname.startsWith('/live/')) return parsed.pathname.split('/')[2];
+        }
+      } catch (_) {}
+      const reg = /(?:v=|\/shorts\/|\/embed\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/;
+      const m = url.match(reg);
+      return m ? m[1] : null;
+    }
+
+    async function fetchTextViaProxies(targetUrl, options = {}) {
+      const encoded = encodeURIComponent(targetUrl);
+      const isPost = options.method === 'POST';
+
+      if (isPost) {
+        const postProxies = [
+          `https://corsproxy.io/?${encoded}`,
+          `https://api.codetabs.com/v1/proxy?quest=${encoded}`
+        ];
+        for (const p of postProxies) {
+          try {
+            const res = await fetch(p, {
+              method: 'POST',
+              headers: options.headers || { 'Content-Type': 'application/json' },
+              body: options.body
+            });
+            if (res.ok) {
+              const txt = await res.text();
+              if (txt && txt.length > 20) return txt;
+            }
+          } catch (_) {}
+        }
+        throw new Error('Proxy POST unavailable');
+      }
+
+      const proxies = [
+        async () => {
+          const r = await fetch(`https://corsproxy.io/?${encoded}`);
+          if (!r.ok) throw new Error('corsproxy failed');
+          return await r.text();
+        },
+        async () => {
+          const r = await fetch(`https://api.allorigins.win/get?url=${encoded}`);
+          if (!r.ok) throw new Error('allorigins failed');
+          const d = await r.json();
+          if (!d || !d.contents) throw new Error('empty contents');
+          return d.contents;
+        },
+        async () => {
+          const r = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encoded}`);
+          if (!r.ok) throw new Error('codetabs failed');
+          return await r.text();
+        }
+      ];
+
+      for (const fn of proxies) {
+        try {
+          const txt = await fn();
+          if (txt && txt.length > 30) return txt;
+        } catch (_) {}
+      }
+      throw new Error('Unable to reach URL via CORS proxies.');
+    }
+
+    function decodeHtmlEntities(str) {
+      const txt = document.createElement('textarea');
+      txt.innerHTML = str;
+      return txt.value;
+    }
+
+    function formatTimestamp(sec) {
+      const total = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function extractBalancedJsonObject(source, marker) {
+      const idx = source.indexOf(marker);
+      if (idx === -1) return null;
+      const start = source.indexOf('{', idx + marker.length);
+      if (start === -1) return null;
+
+      let depth = 0;
+      let inString = false;
+      let escape = false;
+
+      for (let i = start; i < source.length; i++) {
+        const ch = source[i];
+        if (escape) { escape = false; continue; }
+        if (ch === '\\') { escape = true; continue; }
+        if (ch === '"') { inString = !inString; continue; }
+        if (!inString) {
+          if (ch === '{') depth++;
+          else if (ch === '}') {
+            depth--;
+            if (depth === 0) {
+              try { return JSON.parse(source.slice(start, i + 1)); } catch (_) { return null; }
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function extractBalancedJsonArray(source, marker) {
+      const idx = source.indexOf(marker);
+      if (idx === -1) return null;
+      const start = source.indexOf('[', idx + marker.length);
+      if (start === -1) return null;
+
+      let depth = 0;
+      let inString = false;
+      let escape = false;
+
+      for (let i = start; i < source.length; i++) {
+        const ch = source[i];
+        if (escape) { escape = false; continue; }
+        if (ch === '\\') { escape = true; continue; }
+        if (ch === '"') { inString = !inString; continue; }
+        if (!inString) {
+          if (ch === '[') depth++;
+          else if (ch === ']') {
+            depth--;
+            if (depth === 0) {
+              try { return JSON.parse(source.slice(start, i + 1)); } catch (_) { return null; }
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function pickBestCaptionTrack(tracks) {
+      if (!Array.isArray(tracks) || !tracks.length) return null;
+      return (
+        tracks.find(t => t.languageCode === 'en' && t.kind !== 'asr') ||
+        tracks.find(t => t.languageCode && t.languageCode.startsWith('en') && t.kind !== 'asr') ||
+        tracks.find(t => t.languageCode === 'en') ||
+        tracks.find(t => t.languageCode && t.languageCode.startsWith('en')) ||
+        tracks.find(t => t.kind !== 'asr') ||
+        tracks[0]
+      );
+    }
+
+    function parseTimedTextPayload(rawPayload) {
+      const trimmed = (rawPayload || '').trim();
+      if (!trimmed) return [];
+
+      if (trimmed.startsWith('{')) {
+        try {
+          const data = JSON.parse(trimmed);
+          const events = data.events || [];
+          const lines = [];
+          for (const ev of events) {
+            if (!ev.segs) continue;
+            const text = ev.segs.map(s => s.utf8 || '').join('').replace(/\s+/g, ' ').trim();
+            if (text && text !== '\n') {
+              const sec = (ev.tStartMs || 0) / 1000;
+              lines.push(`[${formatTimestamp(sec)}] ${text}`);
+            }
+          }
+          if (lines.length) return lines;
+        } catch (_) {}
+      }
+
+      const xmlDoc = new DOMParser().parseFromString(trimmed, 'text/xml');
+      const textNodes = Array.from(xmlDoc.getElementsByTagName('text'));
+      if (textNodes.length) {
+        return textNodes.map(node => {
+          const start = node.getAttribute('start') || '0';
+          const clean = decodeHtmlEntities(node.textContent || '').replace(/\s+/g, ' ').trim();
+          return clean ? `[${formatTimestamp(start)}] ${clean}` : '';
+        }).filter(Boolean);
+      }
+
+      const pNodes = Array.from(xmlDoc.getElementsByTagName('p'));
+      if (pNodes.length) {
+        return pNodes.map(node => {
+          const tMs = Number(node.getAttribute('t') || '0');
+          const clean = decodeHtmlEntities(node.textContent || '').replace(/\s+/g, ' ').trim();
+          return clean ? `[${formatTimestamp(tMs / 1000)}] ${clean}` : '';
+        }).filter(Boolean);
+      }
+
+      return [];
+    }
+
+    async function fetchCaptionLinesFromTrack(track) {
+      if (!track || !track.baseUrl) return [];
+      const base = track.baseUrl.replace(/\\u0026/g, '&');
+      const candidates = [
+        base.includes('fmt=') ? base : `${base}&fmt=json3`,
+        base.replace(/&fmt=[^&]+/g, '')
+      ];
+
+      for (const url of candidates) {
+        try {
+          const raw = await fetchTextViaProxies(url);
+          const lines = parseTimedTextPayload(raw);
+          if (lines.length > 0) return lines;
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    async function fetchYouTubeTranscriptMultiStage(videoId) {
+      const watchUrl = `https://www.youtube.com/watch?v=${videoId}&hl=en`;
+      let watchHtml = '';
+      let videoTitle = `YouTube Video (${videoId})`;
+      let tracks = null;
+
+      try {
+        watchHtml = await fetchTextViaProxies(watchUrl);
+        const titleMatch = watchHtml.match(/<title>(.*?)<\/title>/i);
+        if (titleMatch) {
+          videoTitle = decodeHtmlEntities(titleMatch[1].replace(/\s*-\s*YouTube\s*$/i, '').trim()) || videoTitle;
+        }
+
+        const playerResp = extractBalancedJsonObject(watchHtml, 'ytInitialPlayerResponse =') ||
+                           extractBalancedJsonObject(watchHtml, 'ytInitialPlayerResponse=');
+        if (playerResp?.videoDetails?.title) {
+          videoTitle = playerResp.videoDetails.title;
+        }
+        tracks = playerResp?.captions?.playerCaptionsTracklistRenderer?.captionTracks || null;
+
+        if (!tracks || !tracks.length) {
+          tracks = extractBalancedJsonArray(watchHtml, '"captionTracks":');
+        }
+      } catch (_) {}
+
+      if (!tracks || !tracks.length) {
+        const keyMatch = watchHtml.match(/"INNERTUBE_API_KEY":"([^"]+)"/);
+        const apiKey = keyMatch ? keyMatch[1] : null;
+        if (apiKey) {
+          const clientConfigs = [
+            { clientName: 'ANDROID', clientVersion: '19.09.37', androidSdkVersion: 30 },
+            { clientName: 'IOS', clientVersion: '19.09.3', deviceModel: 'iPhone14,3' }
+          ];
+
+          for (const cfg of clientConfigs) {
+            try {
+              const innertubeUrl = `https://www.youtube.com/youtubei/v1/player?key=${apiKey}&prettyPrint=false`;
+              const rawJson = await fetchTextViaProxies(innertubeUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  context: {
+                    client: {
+                      hl: 'en',
+                      gl: 'US',
+                      clientName: cfg.clientName,
+                      clientVersion: cfg.clientVersion,
+                      ...(cfg.androidSdkVersion ? { androidSdkVersion: cfg.androidSdkVersion } : {}),
+                      ...(cfg.deviceModel ? { deviceModel: cfg.deviceModel } : {})
+                    }
+                  },
+                  videoId
+                })
+              });
+
+              const data = JSON.parse(rawJson);
+              if (data?.videoDetails?.title) {
+                videoTitle = data.videoDetails.title;
+              }
+              const apiTracks = data?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+              if (Array.isArray(apiTracks) && apiTracks.length) {
+                tracks = apiTracks;
+                break;
+              }
+            } catch (_) {}
+          }
+        }
+      }
+
+      if (Array.isArray(tracks) && tracks.length) {
+        const chosen = pickBestCaptionTrack(tracks);
+        const lines = await fetchCaptionLinesFromTrack(chosen);
+        if (lines.length) {
+          return {
+            mode: 'transcript',
+            title: videoTitle,
+            text: lines.join('\n')
+          };
+        }
+      }
+
+      return {
+        mode: 'video_uri',
+        title: videoTitle,
+        videoUri: `https://www.youtube.com/watch?v=${videoId}`,
+        text: ''
+      };
+    }
+
+    async function fetchArticleText(url) {
+      const html = await fetchTextViaProxies(url);
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const title = (doc.querySelector('title')?.textContent || url).trim();
+
+      doc.querySelectorAll('script, style, nav, footer, header, aside, iframe, noscript, svg, form').forEach(el => el.remove());
+
+      const mainEl = doc.querySelector('article, main, [role="main"], .post-content, .article-content, .entry-content') || doc.body;
+      const blocks = Array.from(mainEl.querySelectorAll('h1, h2, h3, p, li'))
+        .map(el => el.textContent.replace(/\s+/g, ' ').trim())
+        .filter(t => t.length > 25);
+
+      const extracted = blocks.join('\n\n');
+      if (extracted.length < 120) {
+        throw new Error('Could not extract readable text from that URL.');
+      }
+      return { title, text: extracted };
+    }
+
+    async function extractPdfText(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageStr = content.items.map(item => item.str).join(' ');
+        fullText += `\n--- Page ${i} ---\n${pageStr}\n`;
+      }
+      return fullText.trim();
+    }
+
+    async function ensureSourceLoaded() {
+      const urlVal = document.getElementById('url-input').value.trim();
+      const textVal = document.getElementById('text-input').value.trim();
+
+      if (textVal && !urlVal) {
+        state.sourceText = textVal;
+        state.videoUri = '';
+        if (!state.sourceTitle) state.sourceTitle = 'Pasted Text';
+        state.sourceType = 'TEXT';
+        updateLoadedPill();
+        return true;
+      }
+
+      if (urlVal) {
+        const ytId = extractYouTubeVideoId(urlVal);
+        if (ytId) {
+          showBanner('Calibrating YouTube stream');
+          const yt = await fetchYouTubeTranscriptMultiStage(ytId);
+          state.sourceTitle = yt.title;
+          if (yt.mode === 'transcript') {
+            state.sourceText = yt.text;
+            state.videoUri = '';
+            state.sourceType = 'TRANSCRIPT';
+            document.getElementById('text-input').value = yt.text;
+          } else {
+            state.sourceText = '';
+            state.videoUri = yt.videoUri;
+            state.sourceType = 'VIDEO STREAM';
+          }
+          updateLoadedPill();
+          return true;
+        } else {
+          showBanner('Extracting article');
+          const art = await fetchArticleText(urlVal);
+          state.sourceTitle = art.title;
+          state.sourceText = art.text;
+          state.videoUri = '';
+          state.sourceType = 'ARTICLE';
+          document.getElementById('text-input').value = art.text;
+          updateLoadedPill();
+          return true;
+        }
+      }
+
+      if (state.sourceText || state.videoUri) return true;
+      throw new Error('Provide a YouTube link, article URL, text, or file first.');
+    }
+
+    function updateLoadedPill() {
+      const pill = document.getElementById('loaded-source-pill');
+      const nameEl = document.getElementById('loaded-source-name');
+      if (state.sourceText || state.videoUri) {
+        pill.classList.remove('hidden');
+        pill.classList.add('flex');
+        const shortTitle = (state.sourceTitle || 'SOURCE').slice(0, 36);
+        nameEl.textContent = `${state.sourceType}: ${shortTitle}`;
+      }
+    }
+
+    // =========================================================================
+    // GEMINI API CLIENT WITH COMPATIBLE MODEL DISCOVERY & FALLBACK
+    // =========================================================================
+    function extractJsonPayload(rawText) {
+      const trimmed = (rawText || '').trim();
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        return JSON.parse(trimmed);
+      }
+      const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenced && fenced[1]) {
+        return JSON.parse(fenced[1].trim());
+      }
+      const firstBrace = trimmed.indexOf('{');
+      const lastBrace = trimmed.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
+      }
+      throw new Error('Model returned non-JSON output.');
+    }
+
+    async function callGeminiWithFallback({ systemInstruction, userPrompt, videoUri = '', jsonMode = false }) {
+      const key = (state.apiKey || DEFAULT_API_KEY).trim();
+      const candidates = await buildModelCandidates();
+      let lastError = null;
+
+      for (const candidate of candidates) {
+        const endpoint = `https://generativelanguage.googleapis.com/${candidate.version}/models/${candidate.model}:generateContent?key=${encodeURIComponent(key)}`;
+
+        const parts = [];
+        if (videoUri) {
+          parts.push({
+            fileData: {
+              mimeType: 'video/*',
+              fileUri: videoUri
+            }
+          });
+        }
+        parts.push({ text: userPrompt });
+
+        const payload = {
+          contents: [{ role: 'user', parts }],
+          generationConfig: {
+            maxOutputTokens: 8192
+          }
+        };
+
+        if (systemInstruction) {
+          payload.systemInstruction = {
+            parts: [{ text: systemInstruction }]
+          };
+        }
+
+        if (jsonMode) {
+          payload.generationConfig.responseMimeType = 'application/json';
+        }
+
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            const errMsg = data?.error?.message || `HTTP ${response.status}`;
+            lastError = new Error(errMsg);
+            continue;
+          }
+
+          const outputText = data?.candidates?.[0]?.content?.parts
+            ?.map(p => p.text || '')
+            .join('')
+            .trim();
+
+          if (!outputText) {
+            lastError = new Error('Empty model response.');
+            continue;
+          }
+
+          if (jsonMode) {
+            extractJsonPayload(outputText);
+          }
+
+          return outputText;
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      throw lastError || new Error('No compatible model succeeded for this request.');
+    }
+
+    // =========================================================================
+    // SUMMARY ENGINE (JOCK, NERD, PROFESSOR)
+    // =========================================================================
+    function getDepthPrompt(depth) {
+      if (depth === 'jock') {
+        return `MODE: JOCK (Short & Punchy).
+- Give a 2-sentence bottom-line hook followed by 4 to 6 ultra-concise bullet points.
+- Under 180 words total.`;
+      }
+      if (depth === 'professor') {
+        return `MODE: PROFESSOR (Exhaustive & Academic).
+- Deliver a thorough breakdown with headings:
+  1. Executive Thesis
+  2. Core Arguments & Evidence (with timestamps [MM:SS] or quotes)
+  3. Underlying Mechanisms & Nuances
+  4. Limitations or Counterpoints
+  5. Key Terms`;
+      }
+      return `MODE: NERD (Medium & Structured).
+- Deliver a clear synthesis with:
+  1. Core Takeaway
+  2. Key Concepts & Takeaways
+  3. Practical Implications or Examples`;
+    }
+
+    async function generateSummary(forceRefresh = false) {
+      try {
+        await ensureSourceLoaded();
+        switchTab('summary');
+
+        const cacheKey = `${state.sourceTitle}::${state.depth}::${state.sourceText.slice(0, 120)}::${state.videoUri}`;
+        if (!forceRefresh && state.summaries[state.depth] && state.lastSummaryKey === cacheKey) {
+          renderSummaryOutput(state.summaries[state.depth]);
+          hideBanner();
+          return;
+        }
+
+        const outEl = document.getElementById('summary-output');
+        outEl.innerHTML = `<div class="py-16 text-center space-y-4"><div class="w-10 h-10 mx-auto rounded-full border-2 border-cyan-400/25 border-t-cyan-400 animate-spin"></div><p class="text-xs font-mono tracking-[0.22em] text-cyan-300 uppercase">Calibrating ${state.depth}</p></div>`;
+        showBanner(`Synthesizing (${state.depth})`);
+
+        const systemInstruction = `You are SUMMA-3000, a zero-hallucination synthesis engine.
+Rely strictly on the provided source. Never fabricate facts or external claims not in the source. Preserve [MM:SS] timestamps when present.`;
+
+        const sourceBlock = state.sourceText
+          ? `<SOURCE_DOCUMENT title="${state.sourceTitle}">\n${state.sourceText.slice(0, 120000)}\n</SOURCE_DOCUMENT>`
+          : `Analyze the attached video ("${state.sourceTitle}") strictly based on its spoken and visual content.`;
+
+        const result = await callGeminiWithFallback({
+          systemInstruction,
+          userPrompt: `${getDepthPrompt(state.depth)}\n\n${sourceBlock}`,
+          videoUri: state.videoUri
+        });
+
+        state.summaries[state.depth] = result;
+        state.lastSummaryKey = cacheKey;
+        renderSummaryOutput(result);
+        hideBanner();
+      } catch (err) {
+        showBanner(err.message, 'error');
+      }
+    }
+
+    function renderSummaryOutput(markdown) {
+      const outEl = document.getElementById('summary-output');
+      const metaEl = document.getElementById('summary-meta');
+      metaEl.classList.remove('hidden');
+      metaEl.innerHTML = `
+        <span class="px-2.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">${state.depth.toUpperCase()}</span>
+        <span>${state.sourceTitle || 'UNTITLED'}</span>
+      `;
+      outEl.innerHTML = marked.parse(markdown);
+    }
+
+    // =========================================================================
+    // 5-MIND AI COUNCIL DEBATE
+    // =========================================================================
+    const COUNCIL_PROFILES = [
+      { id: 'realistic', name: 'Realistic', tag: 'Average', badge: 'bg-slate-700/60 text-slate-200' },
+      { id: 'optimistic', name: 'Optimistic', tag: 'Best Outlook', badge: 'bg-cyan-400/15 text-cyan-300' },
+      { id: 'negative', name: 'Negative', tag: 'Worst Case', badge: 'bg-rose-500/15 text-rose-300' },
+      { id: 'analyst', name: 'The Analyst', tag: 'Research Only', badge: 'bg-sky-500/15 text-sky-300' },
+      { id: 'consumer', name: 'The Consumer', tag: 'Practical Value', badge: 'bg-emerald-500/15 text-emerald-300' }
+    ];
+
+    async function conveneCouncil() {
+      const promptInput = document.getElementById('council-prompt').value.trim();
+      if (!promptInput) {
+        showBanner('Enter a prompt for the AI Council.', 'error');
+        return;
+      }
+
+      const useSource = document.getElementById('council-use-source').checked;
+      let contextBlock = '';
+      if (useSource && (state.sourceText || state.videoUri)) {
+        contextBlock = state.sourceText
+          ? `\n\nSOURCE ("${state.sourceTitle}"):\n${state.sourceText.slice(0, 60000)}`
+          : `\n\nVIDEO: "${state.sourceTitle}" (attached).`;
+      }
+
+      const grid = document.getElementById('council-members-grid');
+      const consensusBox = document.getElementById('council-consensus-box');
+      consensusBox.classList.add('hidden');
+      grid.innerHTML = `<div class="col-span-full py-12 text-center space-y-4"><div class="w-10 h-10 mx-auto rounded-full border-2 border-cyan-400/25 border-t-cyan-400 animate-spin"></div><p class="text-xs font-mono tracking-[0.22em] text-cyan-300 uppercase">Debate in progress</p></div>`;
+
+      try {
+        showBanner('Running Council Debate');
+
+        const round1System = `Simulate a 5-member AI Council. Respond ONLY in valid JSON:
+{
+  "realistic": "string",
+  "optimistic": "string",
+  "negative": "string",
+  "analyst": "string",
+  "consumer": "string"
+}
+- realistic: Thinks about the average, middle-ground baseline and tradeoffs.
+- optimistic: Best possible outcome, constructive growth, and upside.
+- negative: Worst possible outcome, risks, and hard realities to endure.
+- analyst: Grounded strictly in research, data, or source evidence. Never hallucinates; explicitly flags unknowns.
+- consumer: How people experience it, how brands/systems frame it, and how someone can benefit from it.
+Keep each to 3-5 sentences.`;
+
+        const r1Raw = await callGeminiWithFallback({
+          systemInstruction: round1System,
+          userPrompt: `PROMPT: "${promptInput}"${contextBlock}`,
+          videoUri: useSource ? state.videoUri : '',
+          jsonMode: true
+        });
+        const r1 = extractJsonPayload(r1Raw);
+
+        const round2System = `Continue the 5-member AI Council debate after Round 1. Respond ONLY in valid JSON:
+{
+  "rebuttals": {
+    "realistic": "string",
+    "optimistic": "string",
+    "negative": "string",
+    "analyst": "string",
+    "consumer": "string"
+  },
+  "consensus": "string"
+}
+Each rebuttal (2-3 sentences) directly challenges or refines another named member's point. "consensus" synthesizes one clear, grounded final conclusion.`;
+
+        const r2Raw = await callGeminiWithFallback({
+          systemInstruction: round2System,
+          userPrompt: `PROMPT: "${promptInput}"\n\nROUND 1:\n${JSON.stringify(r1, null, 2)}`,
+          jsonMode: true
+        });
+        const r2 = extractJsonPayload(r2Raw);
+
+        consensusBox.classList.remove('hidden');
+        document.getElementById('council-consensus-text').innerHTML = marked.parse(r2.consensus || '');
+
+        grid.innerHTML = COUNCIL_PROFILES.map(member => {
+          const opening = r1[member.id] || '';
+          const rebuttal = r2.rebuttals?.[member.id] || '';
+          return `
+            <div class="hud-subpanel rounded-2xl p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-cyan-200">${member.name}</h3>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono ${member.badge}">${member.tag}</span>
+                </div>
+                <div class="text-sm text-slate-200 leading-relaxed">${opening}</div>
+              </div>
+              ${rebuttal ? `
+                <div class="pt-3 border-t border-slate-700/60 text-xs text-slate-300 leading-relaxed">
+                  <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-400 block mb-1">Rebuttal</span>
+                  ${rebuttal}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        hideBanner();
+      } catch (err) {
+        showBanner(err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // CONCEPT MIND MAP
+    // =========================================================================
+    async function generateMindMap() {
+      try {
+        await ensureSourceLoaded();
+        switchTab('mindmap');
+        showBanner('Mapping concepts');
+
+        const systemInstruction = `Build a hierarchical mind map grounded strictly in the provided source. Respond ONLY in valid JSON:
+{
+  "id": "root",
+  "label": "Core Topic",
+  "detail": "Brief explanation from source",
+  "quote": "Supporting detail or timestamp",
+  "children": [
+    {
+      "id": "b1",
+      "label": "Branch",
+      "detail": "Explanation from source",
+      "quote": "Supporting detail",
+      "children": [
+        { "id": "b1_1", "label": "Leaf", "detail": "Fact from source", "quote": "Supporting detail" }
+      ]
+    }
+  ]
+}
+4-6 branches, 2-4 sub-nodes each. No external fabrication.`;
+
+        const sourceBlock = state.sourceText
+          ? `<SOURCE_DOCUMENT title="${state.sourceTitle}">\n${state.sourceText.slice(0, 90000)}\n</SOURCE_DOCUMENT>`
+          : `Extract concepts from the attached video ("${state.sourceTitle}").`;
+
+        const rawJson = await callGeminiWithFallback({
+          systemInstruction,
+          userPrompt: sourceBlock,
+          videoUri: state.videoUri,
+          jsonMode: true
+        });
+
+        state.mindMapData = extractJsonPayload(rawJson);
+        state.mapTransform = { x: 90, y: 260, scale: 0.95 };
+        renderMindMap();
+        hideBanner();
+      } catch (err) {
+        showBanner(err.message, 'error');
+      }
+    }
+
+    function renderMindMap() {
+      const data = state.mindMapData;
+      if (!data) return;
+
+      document.getElementById('mindmap-empty').classList.add('hidden');
+      const stage = document.getElementById('mindmap-stage');
+      stage.innerHTML = '';
+
+      const nodes = [];
+      const links = [];
+      let leafCounter = 0;
+      const levelXGap = 250;
+      const leafYGap = 68;
+
+      function layoutNode(node, depth = 0, parent = null) {
+        const children = Array.isArray(node.children) ? node.children : [];
+        let y;
+        if (children.length === 0) {
+          y = leafCounter * leafYGap;
+          leafCounter++;
+        } else {
+          const childYs = children.map(ch => layoutNode(ch, depth + 1, node));
+          y = (Math.min(...childYs) + Math.max(...childYs)) / 2;
+        }
+        const x = depth * levelXGap;
+        const laidOut = { ...node, x, y, depth };
+        nodes.push(laidOut);
+        if (parent) links.push({ source: parent, target: laidOut });
+        return y;
+      }
+
+      const rootY = layoutNode(data, 0, null);
+      nodes.forEach(n => { n.y -= rootY; });
+
+      links.forEach(link => {
+        const s = nodes.find(n => n.id === link.source.id);
+        const t = link.target;
+        const midX = (s.x + t.x) / 2;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${s.x} ${s.y} C ${midX} ${s.y}, ${midX} ${t.y}, ${t.x} ${t.y}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', t.depth === 1 ? 'rgba(0, 216, 255, 0.5)' : 'rgba(0, 216, 255, 0.24)');
+        path.setAttribute('stroke-width', t.depth === 1 ? '2' : '1.4');
+        stage.appendChild(path);
+      });
+
+      nodes.forEach(node => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+        g.style.cursor = 'pointer';
+
+        const width = Math.max(130, Math.min(210, (node.label || '').length * 8 + 28));
+        const height = 38;
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', -14);
+        rect.setAttribute('y', -height / 2);
+        rect.setAttribute('width', width);
+        rect.setAttribute('height', height);
+        rect.setAttribute('rx', '9');
+
+        if (node.depth === 0) {
+          rect.setAttribute('fill', '#10212E');
+          rect.setAttribute('stroke', '#00D8FF');
+          rect.setAttribute('stroke-width', '2');
+        } else if (node.depth === 1) {
+          rect.setAttribute('fill', '#131C27');
+          rect.setAttribute('stroke', 'rgba(0, 216, 255, 0.6)');
+          rect.setAttribute('stroke-width', '1.4');
+        } else {
+          rect.setAttribute('fill', '#10151C');
+          rect.setAttribute('stroke', 'rgba(125, 146, 166, 0.35)');
+          rect.setAttribute('stroke-width', '1.1');
+        }
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', 0);
+        text.setAttribute('y', 4);
+        text.setAttribute('fill', node.depth === 0 ? '#67F0FF' : '#E6F1F8');
+        text.setAttribute('font-size', node.depth === 0 ? '12.5' : '11.5');
+        text.setAttribute('font-weight', node.depth <= 1 ? '600' : '400');
+        text.setAttribute('font-family', 'Inter, sans-serif');
+        const labelStr = node.label || 'Node';
+        text.textContent = labelStr.length > 26 ? labelStr.slice(0, 24) + '…' : labelStr;
+
+        g.appendChild(rect);
+        g.appendChild(text);
+
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const insp = document.getElementById('node-inspector');
+          insp.classList.remove('hidden');
+          document.getElementById('inspector-title').textContent = labelStr;
+          document.getElementById('inspector-detail').textContent = node.detail || '';
+          document.getElementById('inspector-quote').textContent = node.quote ? `"${node.quote}"` : '';
+        });
+
+        stage.appendChild(g);
+      });
+
+      applyMapTransform();
+    }
+
+    function applyMapTransform() {
+      const stage = document.getElementById('mindmap-stage');
+      const { x, y, scale } = state.mapTransform;
+      stage.setAttribute('transform', `translate(${x}, ${y}) scale(${scale})`);
+    }
+
+    (function initMindMapControls() {
+      const viewport = document.getElementById('mindmap-viewport');
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#node-inspector')) return;
+        isDragging = true;
+        startX = e.clientX - state.mapTransform.x;
+        startY = e.clientY - state.mapTransform.y;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        state.mapTransform.x = e.clientX - startX;
+        state.mapTransform.y = e.clientY - startY;
+        applyMapTransform();
+      });
+
+      window.addEventListener('pointerup', () => { isDragging = false; });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.mapTransform.scale = Math.min(2.4, Math.max(0.35, state.mapTransform.scale * factor));
+        applyMapTransform();
+      }, { passive: false });
+    })();
+
+    // =========================================================================
+    // EVENT LISTENERS & INIT
+    // =========================================================================
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.depth-btn').forEach(btn => {
+      btn.addEventListener('click', () => setDepth(btn.dataset.depth));
+    });
+
+    document.querySelectorAll('.depth-btn-sync').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setDepth(btn.dataset.depth);
+        if (state.sourceText || state.videoUri) generateSummary(false);
+      });
+    });
+
+    document.getElementById('file-input').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        showBanner(`Reading ${file.name}`);
+        const text = file.name.toLowerCase().endsWith('.pdf') ? await extractPdfText(file) : await file.text();
+        state.sourceText = text;
+        state.sourceTitle = file.name;
+        state.sourceType = 'FILE';
+        state.videoUri = '';
+        document.getElementById('url-input').value = '';
+        document.getElementById('text-input').value = text;
+        document.getElementById('file-label').textContent = file.name.slice(0, 16);
+        updateLoadedPill();
+        hideBanner();
+      } catch (err) {
+        showBanner(err.message, 'error');
+      }
+    });
+
+    document.getElementById('clear-input-btn').addEventListener('click', () => {
+      document.getElementById('url-input').value = '';
+      document.getElementById('text-input').value = '';
+      document.getElementById('file-label').textContent = 'Attach File';
+      state.sourceText = '';
+      state.sourceTitle = '';
+      state.videoUri = '';
+      state.summaries = { jock: '', nerd: '', professor: '' };
+      document.getElementById('loaded-source-pill').classList.add('hidden');
+      hideBanner();
+    });
+
+    document.getElementById('btn-run-summary').addEventListener('click', () => generateSummary(false));
+    document.getElementById('btn-regenerate-summary').addEventListener('click', () => generateSummary(true));
+    document.getElementById('btn-run-mindmap').addEventListener('click', () => generateMindMap());
+    document.getElementById('btn-generate-map').addEventListener('click', () => generateMindMap());
+
+    document.getElementById('btn-copy-summary').addEventListener('click', () => {
+      const md = state.summaries[state.depth];
+      if (!md) return;
+      navigator.clipboard.writeText(md);
+      showBanner('Copied to clipboard', 'success');
+    });
+
+    document.getElementById('btn-export-md').addEventListener('click', () => {
+      const md = state.summaries[state.depth];
+      if (!md) return;
+      const blob = new Blob([md], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `summa3000-${state.depth}.md`;
+      a.click();
+    });
+
+    document.getElementById('btn-convene-council').addEventListener('click', conveneCouncil);
+    document.getElementById('council-prompt').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') conveneCouncil();
+    });
+
+    document.getElementById('btn-reset-zoom').addEventListener('click', () => {
+      state.mapTransform = { x: 90, y: 260, scale: 0.95 };
+      applyMapTransform();
+    });
+
+    document.getElementById('close-inspector').addEventListener('click', () => {
+      document.getElementById('node-inspector').classList.add('hidden');
+    });
+
+    document.getElementById('btn-export-png').addEventListener('click', () => {
+      const svg = document.getElementById('mindmap-svg');
+      const svgStr = new XMLSerializer().serializeToString(svg);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1400;
+      canvas.height = 900;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0E1216';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0);
+        const a = document.createElement('a');
+        a.download = 'summa3000-mindmap.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
+    });
+
+    document.getElementById('open-key-modal').addEventListener('click', () => {
+      closeDrawer();
+      document.getElementById('api-key-input').value = state.apiKey;
+      document.getElementById('key-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('close-key-modal').addEventListener('click', () => {
+      document.getElementById('key-modal').classList.add('hidden');
+    });
+
+    document.getElementById('save-key-btn').addEventListener('click', () => {
+      const val = document.getElementById('api-key-input').value.trim();
+      state.apiKey = val || DEFAULT_API_KEY;
+      state.discoveredModels = null;
+      localStorage.setItem('summa3000_gemini_key', state.apiKey);
+      updateKeyUI();
+      document.getElementById('key-modal').classList.add('hidden');
+      showBanner('API key updated', 'success');
+    });
+
+    document.getElementById('reset-default-key-btn').addEventListener('click', () => {
+      state.apiKey = DEFAULT_API_KEY;
+      state.discoveredModels = null;
+      localStorage.removeItem('summa3000_gemini_key');
+      document.getElementById('api-key-input').value = DEFAULT_API_KEY;
+      updateKeyUI();
+      showBanner('Default API key restored', 'success');
+    });
+
+    updateKeyUI();
+  </script>
+</body>
+</html>
