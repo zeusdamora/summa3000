@@ -201,13 +201,12 @@
     </div>
 
     <div class="pt-4 border-t border-cyan-400/15">
-      <button id="open-key-modal" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono tracking-wider flex items-center justify-between bg-[#0A0E13] hover:bg-[#141C25] border border-cyan-400/25 transition-all">
+      <div class="px-3.5 py-2.5 rounded-xl text-xs font-mono tracking-wider flex items-center justify-between bg-[#0A0E13] border border-cyan-400/20 text-slate-400">
         <span class="flex items-center gap-2">
-          <span id="key-status-dot" class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00D8FF]"></span>
-          <span id="key-status-label" class="text-slate-300">KEY ACTIVE</span>
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>KEY PER RUN</span>
         </span>
-        <span class="text-cyan-400/70 text-[10px]">EDIT</span>
-      </button>
+      </div>
     </div>
   </aside>
 
@@ -237,12 +236,9 @@
             <stop offset="100%" stop-color="#00D8FF"/>
           </linearGradient>
         </defs>
-        <!-- Outer HUD Medallion Ring -->
         <circle cx="26" cy="26" r="23" stroke="rgba(0, 216, 255, 0.35)" stroke-width="1.5" fill="rgba(11, 16, 22, 0.88)"/>
         <circle cx="26" cy="26" r="20" stroke="#00D8FF" stroke-width="1" stroke-opacity="0.45" stroke-dasharray="3 3"/>
         <circle cx="26" cy="26" r="18" fill="url(#crossHalo)"/>
-
-        <!-- Latin Christian Cross (Vertical Beam + Higher Horizontal Crossbeam) -->
         <path
           d="M23.75 10.5H28.25V18.75H36.5V23.25H28.25V41.5H23.75V23.25H15.5V18.75H23.75V10.5Z"
           fill="url(#crossBeam)"
@@ -454,31 +450,33 @@
     </main>
   </div>
 
-  <!-- API KEY MODAL -->
+  <!-- PROMPT API KEY MODAL (SHOWN ON EVERY USE) -->
   <div id="key-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hud-panel rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-display font-bold text-sm tracking-[0.16em] text-cyan-300 uppercase">Gemini API Key</h3>
+        <h3 class="font-display font-bold text-sm tracking-[0.16em] text-cyan-300 uppercase">Enter Gemini API Key</h3>
         <button id="close-key-modal" class="text-slate-400 hover:text-white">✕</button>
       </div>
+      <p class="text-xs text-slate-400 font-mono">Required for this run. Not saved between uses.</p>
       <input
         id="api-key-input"
         type="password"
-        placeholder="Paste API Key..."
+        autocomplete="off"
+        placeholder="Paste Gemini API Key..."
         class="w-full bg-[#0B0F14] border border-slate-700 focus:border-cyan-400 focus:outline-none rounded-xl px-4 py-3 text-sm font-mono text-slate-100"
       />
       <div class="flex items-center justify-end gap-2">
-        <button id="reset-default-key-btn" class="px-3.5 py-2 rounded-lg text-xs font-mono uppercase text-slate-300 hover:bg-slate-800">Reset Default</button>
-        <button id="save-key-btn" class="px-5 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#090D12] font-mono font-bold text-xs uppercase">Save</button>
+        <button id="cancel-key-btn" class="px-3.5 py-2 rounded-lg text-xs font-mono uppercase text-slate-300 hover:bg-slate-800">Cancel</button>
+        <button id="confirm-key-btn" class="px-5 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#090D12] font-mono font-bold text-xs uppercase">Continue</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // DEFAULT KEY & COMPATIBLE MODEL DISCOVERY + FALLBACK
+    // PROMPT-ON-EVERY-USE API KEY + COMPATIBLE MODEL DISCOVERY & FALLBACK
     // =========================================================================
-    const DEFAULT_API_KEY = 'AQ.Ab8RN6JnlKlbMrpstvknaz8uj_rEJRUghfxzE71RPY0FZutcjw';
+    localStorage.removeItem('summa3000_gemini_key');
 
     const PREFERRED_MODELS = [
       { model: 'gemini-3.8-flash', version: 'v1beta' },
@@ -494,7 +492,6 @@
     ];
 
     const state = {
-      apiKey: localStorage.getItem('summa3000_gemini_key') || DEFAULT_API_KEY,
       depth: 'nerd',
       sourceText: '',
       sourceTitle: '',
@@ -503,8 +500,48 @@
       summaries: { jock: '', nerd: '', professor: '' },
       mindMapData: null,
       mapTransform: { x: 90, y: 260, scale: 0.95 },
-      discoveredModels: null
+      discoveredModelsCache: {}
     };
+
+    let pendingKeyResolver = null;
+
+    function promptApiKeyEveryUse() {
+      return new Promise((resolve, reject) => {
+        pendingKeyResolver = { resolve, reject };
+        const input = document.getElementById('api-key-input');
+        input.value = '';
+        document.getElementById('key-modal').classList.remove('hidden');
+        setTimeout(() => input.focus(), 30);
+      });
+    }
+
+    function settleKeyModal(keyValue) {
+      const modal = document.getElementById('key-modal');
+      modal.classList.add('hidden');
+      const resolver = pendingKeyResolver;
+      pendingKeyResolver = null;
+      if (!resolver) return;
+      const clean = (keyValue || '').trim();
+      if (!clean) {
+        resolver.reject(new Error('API key is required to run this action.'));
+      } else {
+        resolver.resolve(clean);
+      }
+    }
+
+    document.getElementById('confirm-key-btn').addEventListener('click', () => {
+      settleKeyModal(document.getElementById('api-key-input').value);
+    });
+
+    document.getElementById('api-key-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        settleKeyModal(document.getElementById('api-key-input').value);
+      }
+    });
+
+    document.getElementById('cancel-key-btn').addEventListener('click', () => settleKeyModal(''));
+    document.getElementById('close-key-modal').addEventListener('click', () => settleKeyModal(''));
 
     // =========================================================================
     // SLIDEABLE DRAWER MENU LOGIC
@@ -549,15 +586,15 @@
       return !excluded.some(k => id.includes(k));
     }
 
-    async function buildModelCandidates() {
+    async function buildModelCandidates(apiKey) {
       const list = [...PREFERRED_MODELS];
       const seen = new Set(list.map(x => `${x.version}:${x.model}`));
 
-      if (!state.discoveredModels && state.apiKey) {
+      if (!state.discoveredModelsCache[apiKey]) {
         const discovered = [];
         for (const ver of ['v1beta', 'v1']) {
           try {
-            const resp = await fetch(`https://generativelanguage.googleapis.com/${ver}/models?key=${encodeURIComponent(state.apiKey)}&pageSize=100`);
+            const resp = await fetch(`https://generativelanguage.googleapis.com/${ver}/models?key=${encodeURIComponent(apiKey)}&pageSize=100`);
             if (resp.ok) {
               const json = await resp.json();
               for (const m of (json.models || [])) {
@@ -583,16 +620,14 @@
           };
           return score(b.model) - score(a.model);
         });
-        state.discoveredModels = discovered;
+        state.discoveredModelsCache[apiKey] = discovered;
       }
 
-      if (Array.isArray(state.discoveredModels)) {
-        for (const item of state.discoveredModels) {
-          const key = `${item.version}:${item.model}`;
-          if (!seen.has(key)) {
-            seen.add(key);
-            list.push(item);
-          }
+      for (const item of state.discoveredModelsCache[apiKey]) {
+        const key = `${item.version}:${item.model}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          list.push(item);
         }
       }
 
@@ -662,18 +697,6 @@
             : 'depth-btn-sync px-3.5 py-1.5 rounded-lg text-xs font-mono uppercase tracking-wider transition-all text-slate-400 hover:text-cyan-200';
         }
       });
-    }
-
-    function updateKeyUI() {
-      const dot = document.getElementById('key-status-dot');
-      const label = document.getElementById('key-status-label');
-      if (state.apiKey) {
-        dot.className = 'w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#00D8FF]';
-        label.textContent = 'KEY ACTIVE';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-        label.textContent = 'NO KEY';
-      }
     }
 
     // =========================================================================
@@ -1075,7 +1098,7 @@
     }
 
     // =========================================================================
-    // GEMINI API CLIENT WITH COMPATIBLE MODEL DISCOVERY & FALLBACK
+    // GEMINI API CLIENT (PROMPTS KEY ON EVERY USE)
     // =========================================================================
     function extractJsonPayload(rawText) {
       const trimmed = (rawText || '').trim();
@@ -1095,8 +1118,8 @@
     }
 
     async function callGeminiWithFallback({ systemInstruction, userPrompt, videoUri = '', jsonMode = false }) {
-      const key = (state.apiKey || DEFAULT_API_KEY).trim();
-      const candidates = await buildModelCandidates();
+      const key = await promptApiKeyEveryUse();
+      const candidates = await buildModelCandidates(key);
       let lastError = null;
 
       for (const candidate of candidates) {
@@ -1198,13 +1221,6 @@
         await ensureSourceLoaded();
         switchTab('summary');
 
-        const cacheKey = `${state.sourceTitle}::${state.depth}::${state.sourceText.slice(0, 120)}::${state.videoUri}`;
-        if (!forceRefresh && state.summaries[state.depth] && state.lastSummaryKey === cacheKey) {
-          renderSummaryOutput(state.summaries[state.depth]);
-          hideBanner();
-          return;
-        }
-
         const outEl = document.getElementById('summary-output');
         outEl.innerHTML = `<div class="py-16 text-center space-y-4"><div class="w-10 h-10 mx-auto rounded-full border-2 border-cyan-400/25 border-t-cyan-400 animate-spin"></div><p class="text-xs font-mono tracking-[0.22em] text-cyan-300 uppercase">Calibrating ${state.depth}</p></div>`;
         showBanner(`Synthesizing (${state.depth})`);
@@ -1223,7 +1239,6 @@ Rely strictly on the provided source. Never fabricate facts or external claims n
         });
 
         state.summaries[state.depth] = result;
-        state.lastSummaryKey = cacheKey;
         renderSummaryOutput(result);
         hideBanner();
       } catch (err) {
@@ -1539,7 +1554,7 @@ Each rebuttal (2-3 sentences) directly challenges or refines another named membe
     })();
 
     // =========================================================================
-    // EVENT LISTENERS & INIT
+    // EVENT LISTENERS
     // =========================================================================
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1643,37 +1658,6 @@ Each rebuttal (2-3 sentences) directly challenges or refines another named membe
       };
       img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
     });
-
-    document.getElementById('open-key-modal').addEventListener('click', () => {
-      closeDrawer();
-      document.getElementById('api-key-input').value = state.apiKey;
-      document.getElementById('key-modal').classList.remove('hidden');
-    });
-
-    document.getElementById('close-key-modal').addEventListener('click', () => {
-      document.getElementById('key-modal').classList.add('hidden');
-    });
-
-    document.getElementById('save-key-btn').addEventListener('click', () => {
-      const val = document.getElementById('api-key-input').value.trim();
-      state.apiKey = val || DEFAULT_API_KEY;
-      state.discoveredModels = null;
-      localStorage.setItem('summa3000_gemini_key', state.apiKey);
-      updateKeyUI();
-      document.getElementById('key-modal').classList.add('hidden');
-      showBanner('API key updated', 'success');
-    });
-
-    document.getElementById('reset-default-key-btn').addEventListener('click', () => {
-      state.apiKey = DEFAULT_API_KEY;
-      state.discoveredModels = null;
-      localStorage.removeItem('summa3000_gemini_key');
-      document.getElementById('api-key-input').value = DEFAULT_API_KEY;
-      updateKeyUI();
-      showBanner('Default API key restored', 'success');
-    });
-
-    updateKeyUI();
   </script>
 </body>
 </html>
