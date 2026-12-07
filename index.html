@@ -174,41 +174,63 @@
   <div id="nav-drawer-overlay" class="fixed inset-0 z-40 bg-black/65 backdrop-blur-xs opacity-0 pointer-events-none"></div>
 
   <!-- SLIDE-OUT SIDEBAR MENU -->
-  <aside id="nav-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-64 bg-[#0D1218]/95 backdrop-blur-md border-r border-cyan-400/25 shadow-[12px_0_40px_rgba(0,0,0,0.65)] -translate-x-full flex flex-col justify-between p-5" aria-label="Slideable Menu">
-    <div class="space-y-6">
-      <div class="flex items-center justify-between pb-3 border-b border-cyan-400/15">
+  <aside id="nav-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 bg-[#0D1218]/95 backdrop-blur-md border-r border-cyan-400/25 shadow-[12px_0_40px_rgba(0,0,0,0.65)] -translate-x-full flex flex-col justify-between p-5" aria-label="Slideable Menu">
+    <div class="flex-1 flex flex-col min-h-0 space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-cyan-400/15 shrink-0">
         <span class="font-display font-bold text-xs tracking-[0.2em] text-cyan-300 uppercase">Navigation</span>
         <button id="close-drawer-btn" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-cyan-300 hover:bg-slate-800/70 transition-all" aria-label="Close Menu">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <nav class="flex flex-col gap-2">
-        <button data-tab="upload" class="nav-btn active w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 bg-cyan-400/15 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(0,216,255,0.14)]">
+      <nav class="flex flex-col gap-1.5 shrink-0">
+        <button data-tab="upload" class="nav-btn active w-full px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 bg-cyan-400/15 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(0,216,255,0.14)]">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
           <span>Upload</span>
         </button>
-        <button data-tab="summary" class="nav-btn w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent">
+        <button data-tab="summary" class="nav-btn w-full px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
           <span>Summary</span>
         </button>
-        <button data-tab="council" class="nav-btn w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent">
+        <button data-tab="council" class="nav-btn w-full px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           <span>AI Council</span>
         </button>
-        <button data-tab="mindmap" class="nav-btn w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent">
+        <button data-tab="mindmap" class="nav-btn w-full px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/></svg>
           <span>Mind Map</span>
         </button>
       </nav>
+
+      <!-- SUMMARY HISTORY SECTION -->
+      <div class="flex-1 flex flex-col min-h-0 pt-3 border-t border-cyan-400/15 space-y-2.5">
+        <div class="flex items-center justify-between shrink-0">
+          <span class="font-display font-bold text-[11px] tracking-[0.18em] text-cyan-300 uppercase">History</span>
+          <button id="clear-history-btn" class="text-[10px] font-mono uppercase tracking-wider text-slate-500 hover:text-rose-300 transition-colors">
+            Clear
+          </button>
+        </div>
+        <div id="history-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
+          <p class="text-[11px] font-mono text-slate-500 py-3">No saved summaries yet.</p>
+        </div>
+      </div>
     </div>
 
-    <div class="pt-4 border-t border-cyan-400/15">
-      <div class="px-3.5 py-2.5 rounded-xl text-xs font-mono tracking-wider flex items-center justify-between bg-[#0A0E13] border border-cyan-400/20 text-slate-400">
+    <!-- API KEY MEMORY STATUS & CONTROLS -->
+    <div class="pt-3.5 border-t border-cyan-400/15 shrink-0 space-y-2">
+      <div class="px-3 py-2.5 rounded-xl text-xs font-mono tracking-wider flex items-center justify-between bg-[#0A0E13] border border-cyan-400/20 text-slate-300">
         <span class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span>KEY PER RUN</span>
+          <span id="key-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="key-status-label">NO API KEY</span>
         </span>
+        <div class="flex items-center gap-1.5">
+          <button id="edit-key-btn" class="px-2 py-1 rounded bg-cyan-400/15 hover:bg-cyan-400/25 text-[10px] text-cyan-300 uppercase transition-colors">
+            Set
+          </button>
+          <button id="forget-key-btn" class="hidden px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-[10px] text-rose-300 uppercase transition-colors">
+            Forget
+          </button>
+        </div>
       </div>
     </div>
   </aside>
@@ -351,7 +373,11 @@
               </button>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-tts-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-cyan-300 border border-cyan-400/30 transition-all flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                <span id="tts-summary-label">Listen</span>
+              </button>
               <button id="btn-regenerate-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
                 Regenerate
               </button>
@@ -402,6 +428,10 @@
           <div id="council-consensus-box" class="hidden rounded-2xl p-5 bg-[#0C1520] border border-cyan-400/45 shadow-[0_0_24px_rgba(0,216,255,0.08)] space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-cyan-300 font-semibold">Final Consensus</span>
+              <button id="btn-tts-consensus" class="px-2.5 py-1 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-[11px] font-mono uppercase tracking-wider text-cyan-300 border border-cyan-400/30 transition-all flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                <span id="tts-consensus-label">Listen</span>
+              </button>
             </div>
             <div id="council-consensus-text" class="prose-hud text-sm text-slate-100"></div>
           </div>
@@ -453,14 +483,14 @@
     </main>
   </div>
 
-  <!-- PROMPT API KEY MODAL (SHOWN ON EVERY USE) -->
+  <!-- API KEY MODAL -->
   <div id="key-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="hud-panel rounded-2xl max-w-md w-full p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-display font-bold text-sm tracking-[0.16em] text-cyan-300 uppercase">Enter Gemini API Key</h3>
+        <h3 class="font-display font-bold text-sm tracking-[0.16em] text-cyan-300 uppercase">Gemini API Key</h3>
         <button id="close-key-modal" class="text-slate-400 hover:text-white">✕</button>
       </div>
-      <p class="text-xs text-slate-400 font-mono">Required for this run. Not saved between uses.</p>
+      <p class="text-xs text-slate-400 font-mono">Saved locally in your browser so you don't have to re-enter it.</p>
       <input
         id="api-key-input"
         type="password"
@@ -470,16 +500,18 @@
       />
       <div class="flex items-center justify-end gap-2">
         <button id="cancel-key-btn" class="px-3.5 py-2 rounded-lg text-xs font-mono uppercase text-slate-300 hover:bg-slate-800">Cancel</button>
-        <button id="confirm-key-btn" class="px-5 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#090D12] font-mono font-bold text-xs uppercase">Continue</button>
+        <button id="confirm-key-btn" class="px-5 py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-[#090D12] font-mono font-bold text-xs uppercase">Save Key</button>
       </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // PROMPT-ON-EVERY-USE API KEY + COMPATIBLE MODEL DISCOVERY & FALLBACK
+    // PERSISTENT LOCALSTORAGE (API KEY MEMORY + SUMMARY HISTORY) & MODELS
     // =========================================================================
-    localStorage.removeItem('summa3000_gemini_key');
+    const STORAGE_KEY_API = 'summa3000_gemini_key';
+    const STORAGE_KEY_HISTORY = 'summa3000_summary_history';
+    const MAX_HISTORY_ITEMS = 30;
 
     const PREFERRED_MODELS = [
       { model: 'gemini-3.8-flash', version: 'v1beta' },
@@ -495,56 +527,267 @@
     ];
 
     const state = {
+      apiKey: localStorage.getItem(STORAGE_KEY_API) || '',
+      history: [],
       depth: 'nerd',
       sourceText: '',
       sourceTitle: '',
       sourceType: '',
       videoUri: '',
       summaries: { jock: '', nerd: '', professor: '' },
+      lastConsensus: '',
       mindMapData: null,
       mapTransform: { x: 90, y: 260, scale: 0.95 },
       discoveredModelsCache: {}
     };
 
+    try {
+      const savedHistory = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+      if (Array.isArray(savedHistory)) state.history = savedHistory;
+    } catch (_) {
+      state.history = [];
+    }
+
+    function updateApiKeyStatusUI() {
+      const dot = document.getElementById('key-status-dot');
+      const label = document.getElementById('key-status-label');
+      const editBtn = document.getElementById('edit-key-btn');
+      const forgetBtn = document.getElementById('forget-key-btn');
+
+      if (state.apiKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]';
+        label.textContent = 'KEY SAVED';
+        editBtn.textContent = 'Change';
+        forgetBtn.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'NO API KEY';
+        editBtn.textContent = 'Set';
+        forgetBtn.classList.add('hidden');
+      }
+    }
+
+    function saveApiKey(key) {
+      state.apiKey = (key || '').trim();
+      if (state.apiKey) {
+        localStorage.setItem(STORAGE_KEY_API, state.apiKey);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+      }
+      updateApiKeyStatusUI();
+    }
+
     let pendingKeyResolver = null;
 
-    function promptApiKeyEveryUse() {
+    function openKeyModal() {
+      const input = document.getElementById('api-key-input');
+      input.value = state.apiKey || '';
+      document.getElementById('key-modal').classList.remove('hidden');
+      setTimeout(() => input.focus(), 30);
+    }
+
+    function getApiKey() {
+      if (state.apiKey && state.apiKey.trim()) {
+        return Promise.resolve(state.apiKey.trim());
+      }
       return new Promise((resolve, reject) => {
         pendingKeyResolver = { resolve, reject };
-        const input = document.getElementById('api-key-input');
-        input.value = '';
-        document.getElementById('key-modal').classList.remove('hidden');
-        setTimeout(() => input.focus(), 30);
+        openKeyModal();
       });
     }
 
-    function settleKeyModal(keyValue) {
+    function settleKeyModal(keyValue, cancelled = false) {
       const modal = document.getElementById('key-modal');
       modal.classList.add('hidden');
       const resolver = pendingKeyResolver;
       pendingKeyResolver = null;
-      if (!resolver) return;
+
+      if (cancelled) {
+        if (resolver) resolver.reject(new Error('API key is required to run this action.'));
+        return;
+      }
+
       const clean = (keyValue || '').trim();
       if (!clean) {
-        resolver.reject(new Error('API key is required to run this action.'));
-      } else {
+        if (resolver) resolver.reject(new Error('API key cannot be empty.'));
+        return;
+      }
+
+      saveApiKey(clean);
+      if (resolver) {
         resolver.resolve(clean);
+      } else {
+        showBanner('API key saved to browser storage', 'success');
       }
     }
 
     document.getElementById('confirm-key-btn').addEventListener('click', () => {
-      settleKeyModal(document.getElementById('api-key-input').value);
+      settleKeyModal(document.getElementById('api-key-input').value, false);
     });
 
     document.getElementById('api-key-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        settleKeyModal(document.getElementById('api-key-input').value);
+        settleKeyModal(document.getElementById('api-key-input').value, false);
       }
     });
 
-    document.getElementById('cancel-key-btn').addEventListener('click', () => settleKeyModal(''));
-    document.getElementById('close-key-modal').addEventListener('click', () => settleKeyModal(''));
+    document.getElementById('cancel-key-btn').addEventListener('click', () => settleKeyModal('', true));
+    document.getElementById('close-key-modal').addEventListener('click', () => settleKeyModal('', true));
+
+    document.getElementById('edit-key-btn').addEventListener('click', () => {
+      closeDrawer();
+      openKeyModal();
+    });
+
+    document.getElementById('forget-key-btn').addEventListener('click', () => {
+      saveApiKey('');
+      showBanner('Saved API key cleared', 'info');
+    });
+
+    // =========================================================================
+    // SUMMARY HISTORY MANAGEMENT
+    // =========================================================================
+    function persistHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history));
+      } catch (_) {
+        state.history = state.history.slice(0, 10);
+        try { localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(state.history)); } catch (__) {}
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function addToHistory({ title, depth, markdown, sourceType }) {
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        title: title || 'Untitled Summary',
+        depth: depth || 'nerd',
+        sourceType: sourceType || 'TEXT',
+        markdown,
+        createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      };
+      state.history = [entry, ...state.history].slice(0, MAX_HISTORY_ITEMS);
+      persistHistory();
+      renderHistoryList();
+    }
+
+    function loadHistoryItem(id) {
+      const item = state.history.find(h => h.id === id);
+      if (!item) return;
+      stopSpeaking();
+      state.sourceTitle = item.title;
+      state.sourceType = item.sourceType || 'HISTORY';
+      setDepth(item.depth || 'nerd');
+      state.summaries[state.depth] = item.markdown;
+      renderSummaryOutput(item.markdown);
+      switchTab('summary');
+    }
+
+    function deleteHistoryItem(id, event) {
+      if (event) event.stopPropagation();
+      state.history = state.history.filter(h => h.id !== id);
+      persistHistory();
+      renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-list');
+      if (!state.history.length) {
+        container.innerHTML = `<p class="text-[11px] font-mono text-slate-500 py-3">No saved summaries yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.history.map(item => `
+        <div onclick="loadHistoryItem('${item.id}')" class="group cursor-pointer p-2.5 rounded-xl bg-[#111720] hover:bg-[#17212E] border border-slate-800/90 hover:border-cyan-400/35 transition-all flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1 space-y-1">
+            <p class="text-xs text-slate-200 group-hover:text-cyan-200 font-medium truncate">${escapeHtml(item.title)}</p>
+            <div class="flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
+              <span class="px-1.5 py-0.2 rounded bg-cyan-400/10 text-cyan-300 uppercase">${escapeHtml(item.depth)}</span>
+              <span class="truncate">${escapeHtml(item.createdAt)}</span>
+            </div>
+          </div>
+          <button onclick="deleteHistoryItem('${item.id}', event)" class="opacity-60 hover:opacity-100 text-slate-400 hover:text-rose-400 text-xs px-1" title="Delete">✕</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('clear-history-btn').addEventListener('click', () => {
+      state.history = [];
+      persistHistory();
+      renderHistoryList();
+    });
+
+    // =========================================================================
+    // TEXT-TO-SPEECH NARRATION (SUMMARY & AI COUNCIL)
+    // =========================================================================
+    let activeTtsTarget = null;
+
+    function markdownToSpeechText(mdText) {
+      return (mdText || '')
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[#*_>-]/g, ' ')
+        .replace(/\[\d{1,2}:\d{2}\]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function resetTtsLabels() {
+      activeTtsTarget = null;
+      const sumLbl = document.getElementById('tts-summary-label');
+      const conLbl = document.getElementById('tts-consensus-label');
+      if (sumLbl) sumLbl.textContent = 'Listen';
+      if (conLbl) conLbl.textContent = 'Listen';
+    }
+
+    function stopSpeaking() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      resetTtsLabels();
+    }
+
+    function toggleSpeech(mdText, targetKey) {
+      if (!('speechSynthesis' in window)) {
+        showBanner('Text-to-Speech is not supported in this browser.', 'error');
+        return;
+      }
+
+      if (activeTtsTarget === targetKey && window.speechSynthesis.speaking) {
+        stopSpeaking();
+        return;
+      }
+
+      stopSpeaking();
+      const plain = markdownToSpeechText(mdText);
+      if (!plain) {
+        showBanner('Nothing to narrate yet.', 'error');
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(plain);
+      utterance.rate = 1.02;
+      utterance.onend = resetTtsLabels;
+      utterance.onerror = resetTtsLabels;
+
+      activeTtsTarget = targetKey;
+      if (targetKey === 'summary') {
+        document.getElementById('tts-summary-label').textContent = 'Stop';
+      } else if (targetKey === 'consensus') {
+        document.getElementById('tts-consensus-label').textContent = 'Stop';
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
 
     // =========================================================================
     // SLIDEABLE DRAWER MENU LOGIC
@@ -680,8 +923,8 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
-          ? 'nav-btn active w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 bg-cyan-400/15 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(0,216,255,0.14)]'
-          : 'nav-btn w-full px-4 py-3 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent';
+          ? 'nav-btn active w-full px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 bg-cyan-400/15 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(0,216,255,0.14)]'
+          : 'nav-btn w-full px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent';
       });
       closeDrawer();
     }
@@ -1101,7 +1344,7 @@
     }
 
     // =========================================================================
-    // GEMINI API CLIENT (PROMPTS KEY ON EVERY USE)
+    // GEMINI API CLIENT (USES SAVED LOCALSTORAGE API KEY)
     // =========================================================================
     function extractJsonPayload(rawText) {
       const trimmed = (rawText || '').trim();
@@ -1121,7 +1364,7 @@
     }
 
     async function callGeminiWithFallback({ systemInstruction, userPrompt, videoUri = '', jsonMode = false }) {
-      const key = await promptApiKeyEveryUse();
+      const key = await getApiKey();
       const candidates = await buildModelCandidates(key);
       let lastError = null;
 
@@ -1167,6 +1410,9 @@
 
           if (!response.ok) {
             const errMsg = data?.error?.message || `HTTP ${response.status}`;
+            if (response.status === 400 && errMsg.toLowerCase().includes('api key')) {
+              saveApiKey('');
+            }
             lastError = new Error(errMsg);
             continue;
           }
@@ -1221,6 +1467,7 @@
 
     async function generateSummary(forceRefresh = false) {
       try {
+        stopSpeaking();
         await ensureSourceLoaded();
         switchTab('summary');
 
@@ -1243,6 +1490,12 @@ Rely strictly on the provided source. Never fabricate facts or external claims n
 
         state.summaries[state.depth] = result;
         renderSummaryOutput(result);
+        addToHistory({
+          title: state.sourceTitle || 'Untitled Source',
+          depth: state.depth,
+          sourceType: state.sourceType,
+          markdown: result
+        });
         hideBanner();
       } catch (err) {
         showBanner(err.message, 'error');
@@ -1255,7 +1508,7 @@ Rely strictly on the provided source. Never fabricate facts or external claims n
       metaEl.classList.remove('hidden');
       metaEl.innerHTML = `
         <span class="px-2.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">${state.depth.toUpperCase()}</span>
-        <span>${state.sourceTitle || 'UNTITLED'}</span>
+        <span>${escapeHtml(state.sourceTitle || 'UNTITLED')}</span>
       `;
       outEl.innerHTML = marked.parse(markdown);
     }
@@ -1278,6 +1531,7 @@ Rely strictly on the provided source. Never fabricate facts or external claims n
         return;
       }
 
+      stopSpeaking();
       const useSource = document.getElementById('council-use-source').checked;
       let contextBlock = '';
       if (useSource && (state.sourceText || state.videoUri)) {
@@ -1337,8 +1591,9 @@ Each rebuttal (2-3 sentences) directly challenges or refines another named membe
         });
         const r2 = extractJsonPayload(r2Raw);
 
+        state.lastConsensus = r2.consensus || '';
         consensusBox.classList.remove('hidden');
-        document.getElementById('council-consensus-text').innerHTML = marked.parse(r2.consensus || '');
+        document.getElementById('council-consensus-text').innerHTML = marked.parse(state.lastConsensus);
 
         grid.innerHTML = COUNCIL_PROFILES.map(member => {
           const opening = r1[member.id] || '';
@@ -1557,7 +1812,7 @@ Each rebuttal (2-3 sentences) directly challenges or refines another named membe
     })();
 
     // =========================================================================
-    // EVENT LISTENERS
+    // EVENT LISTENERS & INITIALIZATION
     // =========================================================================
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -1570,7 +1825,11 @@ Each rebuttal (2-3 sentences) directly challenges or refines another named membe
     document.querySelectorAll('.depth-btn-sync').forEach(btn => {
       btn.addEventListener('click', () => {
         setDepth(btn.dataset.depth);
-        if (state.sourceText || state.videoUri) generateSummary(false);
+        if (state.summaries[state.depth]) {
+          renderSummaryOutput(state.summaries[state.depth]);
+        } else if (state.sourceText || state.videoUri) {
+          generateSummary(false);
+        }
       });
     });
 
@@ -1610,6 +1869,14 @@ Each rebuttal (2-3 sentences) directly challenges or refines another named membe
     document.getElementById('btn-regenerate-summary').addEventListener('click', () => generateSummary(true));
     document.getElementById('btn-run-mindmap').addEventListener('click', () => generateMindMap());
     document.getElementById('btn-generate-map').addEventListener('click', () => generateMindMap());
+
+    document.getElementById('btn-tts-summary').addEventListener('click', () => {
+      toggleSpeech(state.summaries[state.depth], 'summary');
+    });
+
+    document.getElementById('btn-tts-consensus').addEventListener('click', () => {
+      toggleSpeech(state.lastConsensus, 'consensus');
+    });
 
     document.getElementById('btn-copy-summary').addEventListener('click', () => {
       const md = state.summaries[state.depth];
@@ -1661,6 +1928,10 @@ Each rebuttal (2-3 sentences) directly challenges or refines another named membe
       };
       img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
     });
+
+    // Hydrate saved state on load
+    updateApiKeyStatusUI();
+    renderHistoryList();
   </script>
 </body>
 </html>
