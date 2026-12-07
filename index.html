@@ -216,8 +216,18 @@
       </div>
     </div>
 
-    <!-- API KEY MEMORY STATUS & CONTROLS -->
-    <div class="pt-3.5 border-t border-cyan-400/15 shrink-0 space-y-2">
+    <!-- NARRATION VOICE & SPEED + API KEY MEMORY -->
+    <div class="pt-3.5 border-t border-cyan-400/15 shrink-0 space-y-2.5">
+      <div class="px-3 py-2.5 rounded-xl bg-[#0A0E13] border border-cyan-400/20 space-y-2">
+        <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-cyan-300">
+          <span>Narration Voice</span>
+          <button id="tts-rate-btn" class="px-1.5 py-0.5 rounded bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 transition-colors">1.0x</button>
+        </div>
+        <select id="tts-voice-select" class="w-full bg-[#111720] border border-slate-700/80 focus:border-cyan-400/60 focus:outline-none rounded-lg px-2 py-1.5 text-[11px] font-mono text-slate-200">
+          <option value="">Default System Voice</option>
+        </select>
+      </div>
+
       <div class="px-3 py-2.5 rounded-xl text-xs font-mono tracking-wider flex items-center justify-between bg-[#0A0E13] border border-cyan-400/20 text-slate-300">
         <span class="flex items-center gap-2">
           <span id="key-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -378,6 +388,9 @@
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                 <span id="tts-summary-label">Listen</span>
               </button>
+              <button id="btn-tts-pause" class="hidden px-2.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-amber-300 border border-amber-400/30 transition-all">
+                Pause
+              </button>
               <button id="btn-regenerate-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
                 Regenerate
               </button>
@@ -511,6 +524,7 @@
     // =========================================================================
     const STORAGE_KEY_API = 'summa3000_gemini_key';
     const STORAGE_KEY_HISTORY = 'summa3000_summary_history';
+    const STORAGE_KEY_TTS = 'summa3000_tts_prefs';
     const MAX_HISTORY_ITEMS = 30;
 
     const PREFERRED_MODELS = [
@@ -536,6 +550,7 @@
       videoUri: '',
       summaries: { jock: '', nerd: '', professor: '' },
       lastConsensus: '',
+      councilSpeeches: {},
       mindMapData: null,
       mapTransform: { x: 90, y: 260, scale: 0.95 },
       discoveredModelsCache: {}
@@ -726,9 +741,54 @@
     });
 
     // =========================================================================
-    // TEXT-TO-SPEECH NARRATION (SUMMARY & AI COUNCIL)
+    // NARRATION SYSTEM (VOICES, SPEED, PAUSE/RESUME, SUMMARY & COUNCIL)
     // =========================================================================
+    const TTS_RATES = [0.85, 1.0, 1.25, 1.5];
+    let ttsPrefs = { voiceURI: '', rateIdx: 1 };
+    try {
+      const savedTts = JSON.parse(localStorage.getItem(STORAGE_KEY_TTS) || 'null');
+      if (savedTts) ttsPrefs = { ...ttsPrefs, ...savedTts };
+    } catch (_) {}
+
+    let availableVoices = [];
     let activeTtsTarget = null;
+
+    function saveTtsPrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TTS, JSON.stringify(ttsPrefs));
+      } catch (_) {}
+    }
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const select = document.getElementById('tts-voice-select');
+      if (!select) return;
+
+      const currentVal = ttsPrefs.voiceURI || select.value;
+      select.innerHTML = `<option value="">Default System Voice</option>` + availableVoices.map(v => {
+        const selected = v.voiceURI === currentVal ? 'selected' : '';
+        return `<option value="${escapeHtml(v.voiceURI)}" ${selected}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`;
+      }).join('');
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    document.getElementById('tts-voice-select').addEventListener('change', (e) => {
+      ttsPrefs.voiceURI = e.target.value;
+      saveTtsPrefs();
+    });
+
+    const rateBtn = document.getElementById('tts-rate-btn');
+    rateBtn.textContent = `${TTS_RATES[ttsPrefs.rateIdx].toFixed(2).replace(/\.00$/, '.0')}x`;
+    rateBtn.addEventListener('click', () => {
+      ttsPrefs.rateIdx = (ttsPrefs.rateIdx + 1) % TTS_RATES.length;
+      rateBtn.textContent = `${TTS_RATES[ttsPrefs.rateIdx].toFixed(2).replace(/\.00$/, '.0')}x`;
+      saveTtsPrefs();
+    });
 
     function markdownToSpeechText(mdText) {
       return (mdText || '')
@@ -745,8 +805,16 @@
       activeTtsTarget = null;
       const sumLbl = document.getElementById('tts-summary-label');
       const conLbl = document.getElementById('tts-consensus-label');
+      const pauseBtn = document.getElementById('btn-tts-pause');
       if (sumLbl) sumLbl.textContent = 'Listen';
       if (conLbl) conLbl.textContent = 'Listen';
+      if (pauseBtn) {
+        pauseBtn.classList.add('hidden');
+        pauseBtn.textContent = 'Pause';
+      }
+      document.querySelectorAll('.member-tts-label').forEach(el => {
+        el.textContent = 'Listen';
+      });
     }
 
     function stopSpeaking() {
@@ -762,7 +830,7 @@
         return;
       }
 
-      if (activeTtsTarget === targetKey && window.speechSynthesis.speaking) {
+      if (activeTtsTarget === targetKey && (window.speechSynthesis.speaking || window.speechSynthesis.paused)) {
         stopSpeaking();
         return;
       }
@@ -775,18 +843,48 @@
       }
 
       const utterance = new SpeechSynthesisUtterance(plain);
-      utterance.rate = 1.02;
+      utterance.rate = TTS_RATES[ttsPrefs.rateIdx] || 1.0;
+
+      if (ttsPrefs.voiceURI) {
+        const matched = availableVoices.find(v => v.voiceURI === ttsPrefs.voiceURI);
+        if (matched) utterance.voice = matched;
+      }
+
       utterance.onend = resetTtsLabels;
       utterance.onerror = resetTtsLabels;
 
       activeTtsTarget = targetKey;
       if (targetKey === 'summary') {
         document.getElementById('tts-summary-label').textContent = 'Stop';
+        const pauseBtn = document.getElementById('btn-tts-pause');
+        pauseBtn.classList.remove('hidden');
+        pauseBtn.textContent = 'Pause';
       } else if (targetKey === 'consensus') {
         document.getElementById('tts-consensus-label').textContent = 'Stop';
+      } else if (targetKey.startsWith('member:')) {
+        const memberId = targetKey.split(':')[1];
+        const lbl = document.getElementById(`tts-member-${memberId}`);
+        if (lbl) lbl.textContent = 'Stop';
       }
 
       window.speechSynthesis.speak(utterance);
+    }
+
+    document.getElementById('btn-tts-pause').addEventListener('click', () => {
+      if (!('speechSynthesis' in window) || !window.speechSynthesis.speaking) return;
+      const pauseBtn = document.getElementById('btn-tts-pause');
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        pauseBtn.textContent = 'Pause';
+      } else {
+        window.speechSynthesis.pause();
+        pauseBtn.textContent = 'Resume';
+      }
+    });
+
+    function narrateCouncilMember(memberId) {
+      const text = state.councilSpeeches[memberId] || '';
+      toggleSpeech(text, `member:${memberId}`);
     }
 
     // =========================================================================
@@ -1592,18 +1690,25 @@ Each rebuttal (2-3 sentences) directly challenges or refines another named membe
         const r2 = extractJsonPayload(r2Raw);
 
         state.lastConsensus = r2.consensus || '';
+        state.councilSpeeches = {};
         consensusBox.classList.remove('hidden');
         document.getElementById('council-consensus-text').innerHTML = marked.parse(state.lastConsensus);
 
         grid.innerHTML = COUNCIL_PROFILES.map(member => {
           const opening = r1[member.id] || '';
           const rebuttal = r2.rebuttals?.[member.id] || '';
+          state.councilSpeeches[member.id] = `${member.name}. ${opening}${rebuttal ? ' Rebuttal: ' + rebuttal : ''}`;
           return `
             <div class="hud-subpanel rounded-2xl p-4 sm:p-5 space-y-3 flex flex-col justify-between">
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-cyan-200">${member.name}</h3>
-                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono ${member.badge}">${member.tag}</span>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-display font-bold text-xs tracking-[0.14em] uppercase text-cyan-200">${member.name}</h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono ${member.badge}">${member.tag}</span>
+                  </div>
+                  <button onclick="narrateCouncilMember('${member.id}')" class="px-2 py-0.5 rounded bg-[#161E28] hover:bg-[#1E2936] text-[10px] font-mono uppercase tracking-wider text-cyan-300 border border-cyan-400/25 transition-all">
+                    <span id="tts-member-${member.id}" class="member-tts-label">Listen</span>
+                  </button>
                 </div>
                 <div class="text-sm text-slate-200 leading-relaxed">${opening}</div>
               </div>
