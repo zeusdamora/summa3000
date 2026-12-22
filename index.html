@@ -722,7 +722,7 @@
     });
 
     // =========================================================================
-    // NARRATION SYSTEM (3 PERSONALITIES VIA GEMINI TTS + BROWSER FALLBACK)
+    // NARRATION SYSTEM (3 PERSONALITIES VIA GEMINI TTS, NO SILENT FALLBACK)
     // =========================================================================
     const TTS_RATES = [0.85, 1.0, 1.25, 1.5];
     let ttsPrefs = { preset: 'gameshow', rateIdx: 1 };
@@ -834,24 +834,9 @@
       }
     }
 
-    function fallbackBrowserSpeech(plain, targetKey) {
-      if (!('speechSynthesis' in window)) return;
-      const utterance = new SpeechSynthesisUtterance(plain);
-      utterance.rate = TTS_RATES[ttsPrefs.rateIdx] || 1.0;
-      const presetKey = voiceSelectEl.value || 'gameshow';
-      if (presetKey === 'gameshow') { utterance.pitch = 1.15; utterance.rate *= 1.08; }
-      else if (presetKey === 'latenight') { utterance.pitch = 0.85; utterance.rate *= 0.92; }
-      else { utterance.pitch = 1.0; }
-      utterance.onend = resetTtsLabels;
-      utterance.onerror = resetTtsLabels;
-      activeTtsTarget = targetKey;
-      setActiveTtsLabel(targetKey, 'Stop');
-      window.speechSynthesis.speak(utterance);
-    }
-
     async function toggleSpeech(mdText, targetKey) {
       const audioEl = document.getElementById('tts-audio-player');
-      if (activeTtsTarget === targetKey && ((!audioEl.paused && audioEl.src) || ('speechSynthesis' in window && window.speechSynthesis.speaking))) {
+      if (activeTtsTarget === targetKey && !audioEl.paused && audioEl.src) {
         stopSpeaking();
         return;
       }
@@ -868,7 +853,7 @@
 
       try {
         const key = await getApiKey();
-        showBanner(`Generating ${preset.label} voice`);
+        showBanner(`Generating ${preset.label} (${preset.voiceName})`);
         activeTtsTarget = targetKey;
         setActiveTtsLabel(targetKey, 'Stop');
 
@@ -878,7 +863,12 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: `${preset.style}\n\n${plain.slice(0, 6000)}` }] }],
+              contents: [{
+                parts: [{
+                  text: plain.slice(0, 6000),
+                  speech_metadata: { style: preset.style }
+                }]
+              }],
               generationConfig: {
                 responseModalities: ['AUDIO'],
                 speechConfig: {
@@ -887,7 +877,7 @@
               }
             })
           },
-          35000
+          45000
         );
 
         const data = await resp.json();
@@ -901,7 +891,8 @@
         for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
         const mime = (inlineAudio.mimeType || '').toLowerCase();
-        const blob = mime.includes('pcm') || mime.includes('l16')
+        const isRawPcm = mime.includes('pcm') || mime.includes('l16');
+        const blob = isRawPcm
           ? pcmToWavBlob(bytes, 24000, 1, 16)
           : new Blob([bytes], { type: inlineAudio.mimeType || 'audio/wav' });
 
@@ -913,13 +904,8 @@
         await audioEl.play();
         hideBanner();
       } catch (err) {
-        hideBanner();
-        if ('speechSynthesis' in window) {
-          fallbackBrowserSpeech(plain, targetKey);
-        } else {
-          showBanner(`TTS error: ${err.message}`, 'error');
-          resetTtsLabels();
-        }
+        resetTtsLabels();
+        showBanner(`Gemini TTS failed (${preset.voiceName}): ${err.message}`, 'error');
       }
     }
 
@@ -929,11 +915,6 @@
       if (audioEl && audioEl.src) {
         if (audioEl.paused) { audioEl.play(); pauseBtn.textContent = 'Pause'; }
         else { audioEl.pause(); pauseBtn.textContent = 'Resume'; }
-        return;
-      }
-      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-        if (window.speechSynthesis.paused) { window.speechSynthesis.resume(); pauseBtn.textContent = 'Pause'; }
-        else { window.speechSynthesis.pause(); pauseBtn.textContent = 'Resume'; }
       }
     });
 
@@ -1072,7 +1053,7 @@
     }
 
     // =========================================================================
-    // PARALLEL CORS PROXY RACING + YOUTUBE TRANSCRIPT EXTRACTION
+    // SEQUENTIAL CORS PROXY FALLBACK + YOUTUBE TRANSCRIPT EXTRACTION
     // =========================================================================
     function extractYouTubeVideoId(url) {
       try {
@@ -1095,49 +1076,57 @@
       const encoded = encodeURIComponent(targetUrl);
       const isPost = options.method === 'POST';
 
-      if (isPost) {
-        const postUrls = [
-          `https://corsproxy.io/?${encoded}`,
-          `https://api.codetabs.com/v1/proxy?quest=${encoded}`
-        ];
-        return Promise.any(postUrls.map(async (p) => {
-          const res = await fetchWithTimeout(p, {
-            method: 'POST',
-            headers: options.headers || { 'Content-Type': 'application/json' },
-            body: options.body
-          }, 8000);
-          if (!res.ok) throw new Error('post proxy failed');
-          const txt = await res.text();
-          if (!txt || txt.length < 20) throw new Error('empty');
-          return txt;
-        }));
-      }
+      const candidates = isPost
+        ? [
+            async () => {
+              const r = await fetchWithTimeout(`https://corsproxy.io/?${encoded}`, {
+                method: 'POST',
+                headers: options.headers || { 'Content-Type': 'application/json' },
+                body: options.body
+              }, 12000);
+              if (!r.ok) throw new Error(`corsproxy POST ${r.status}`);
+              return await r.text();
+            },
+            async () => {
+              const r = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, {
+                method: 'POST',
+                headers: options.headers || { 'Content-Type': 'application/json' },
+                body: options.body
+              }, 12000);
+              if (!r.ok) throw new Error(`codetabs POST ${r.status}`);
+              return await r.text();
+            }
+          ]
+        : [
+            async () => {
+              const r = await fetchWithTimeout(`https://corsproxy.io/?${encoded}`, {}, 12000);
+              if (!r.ok) throw new Error(`corsproxy ${r.status}`);
+              return await r.text();
+            },
+            async () => {
+              const r = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, {}, 12000);
+              if (!r.ok) throw new Error(`allorigins ${r.status}`);
+              const d = await r.json();
+              if (!d?.contents) throw new Error('allorigins empty');
+              return d.contents;
+            },
+            async () => {
+              const r = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, {}, 12000);
+              if (!r.ok) throw new Error(`codetabs ${r.status}`);
+              return await r.text();
+            }
+          ];
 
-      const racers = [
-        async () => {
-          const r = await fetchWithTimeout(`https://corsproxy.io/?${encoded}`, {}, 8000);
-          if (!r.ok) throw new Error('corsproxy failed');
-          const txt = await r.text();
-          if (!txt || txt.length < 30) throw new Error('empty');
-          return txt;
-        },
-        async () => {
-          const r = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, {}, 8000);
-          if (!r.ok) throw new Error('allorigins failed');
-          const d = await r.json();
-          if (!d?.contents || d.contents.length < 30) throw new Error('empty');
-          return d.contents;
-        },
-        async () => {
-          const r = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, {}, 8000);
-          if (!r.ok) throw new Error('codetabs failed');
-          const txt = await r.text();
-          if (!txt || txt.length < 30) throw new Error('empty');
-          return txt;
+      let lastErr = null;
+      for (const fn of candidates) {
+        try {
+          const txt = await fn();
+          if (txt && txt.length > 20) return txt;
+        } catch (err) {
+          lastErr = err;
         }
-      ];
-
-      return Promise.any(racers.map(fn => fn()));
+      }
+      throw lastErr || new Error('Unable to reach URL via CORS proxies.');
     }
 
     function decodeHtmlEntities(str) {
@@ -1357,7 +1346,7 @@
       if (urlVal) {
         const ytId = extractYouTubeVideoId(urlVal);
         if (ytId) {
-          showBanner('Fetching YouTube transcript (parallel proxies)');
+          showBanner('Fetching YouTube transcript');
           const yt = await fetchYouTubeTranscriptMultiStage(ytId);
           state.sourceTitle = yt.title;
           state.sourceText = yt.text;
