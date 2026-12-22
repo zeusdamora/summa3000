@@ -84,7 +84,6 @@
       border: 1px solid rgba(125, 146, 166, 0.18);
     }
 
-    /* Slide-out Drawer Transitions */
     #nav-drawer {
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -206,19 +205,11 @@
       </div>
     </div>
 
-    <!-- NARRATION VOICE & SPEED + API KEY MEMORY -->
+    <!-- AUDIO SPEED + API KEY MEMORY -->
     <div class="pt-3.5 border-t border-cyan-400/15 shrink-0 space-y-2.5">
-      <div class="px-3 py-2.5 rounded-xl bg-[#0A0E13] border border-cyan-400/20 space-y-2">
-        <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-cyan-300">
-          <span>Narrator Preset</span>
-          <button id="tts-rate-btn" class="px-1.5 py-0.5 rounded bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 transition-colors">1.0x</button>
-        </div>
-        <select id="tts-voice-select" class="w-full bg-[#111720] border border-slate-700/80 focus:border-cyan-400/60 focus:outline-none rounded-lg px-2 py-1.5 text-[11px] font-mono text-slate-200">
-          <option value="gameshow">1. The Gameshow Host</option>
-          <option value="latenight">2. The Late-Night DJ</option>
-          <option value="ad">3. The Ad Voiceover</option>
-        </select>
-        <audio id="tts-audio-player" class="hidden w-full h-8 mt-1" controls></audio>
+      <div class="px-3 py-2.5 rounded-xl bg-[#0A0E13] border border-cyan-400/20 flex items-center justify-between">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-300">Audio Speed</span>
+        <button id="tts-rate-btn" class="px-2 py-0.5 rounded bg-cyan-400/15 hover:bg-cyan-400/25 text-[10px] font-mono text-cyan-200 transition-colors">1.0x</button>
       </div>
 
       <div class="px-3 py-2.5 rounded-xl text-xs font-mono tracking-wider flex items-center justify-between bg-[#0A0E13] border border-cyan-400/20 text-slate-300">
@@ -293,7 +284,7 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <label for="text-input" class="block font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">
-                Text / Essay / Notes
+                Text / Essay / Notes / Transcript
               </label>
               <button id="clear-input-btn" class="font-mono text-[11px] tracking-wider uppercase text-slate-400 hover:text-rose-300 transition-colors">
                 Clear
@@ -302,7 +293,7 @@
             <textarea
               id="text-input"
               rows="7"
-              placeholder="Paste text, essay, article, or notes..."
+              placeholder="Paste text, essay, article, notes, or YouTube transcript..."
               class="w-full bg-[#0B0F14] border border-slate-700/80 focus:border-cyan-400/70 focus:outline-none rounded-xl p-4 text-sm text-slate-100 placeholder-slate-500 leading-relaxed resize-y"
             ></textarea>
           </div>
@@ -349,15 +340,15 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-regenerate-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
+                Regenerate
+              </button>
               <button id="btn-tts-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-cyan-300 border border-cyan-400/30 transition-all flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                <span id="tts-summary-label">Listen</span>
+                <span id="tts-summary-label">Audio</span>
               </button>
               <button id="btn-tts-pause" class="hidden px-2.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-amber-300 border border-amber-400/30 transition-all">
                 Pause
-              </button>
-              <button id="btn-regenerate-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
-                Regenerate
               </button>
               <button id="btn-copy-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
                 Copy
@@ -367,6 +358,8 @@
               </button>
             </div>
           </div>
+
+          <audio id="tts-audio-player" class="hidden w-full h-9" controls></audio>
 
           <div id="summary-meta" class="hidden text-[11px] font-mono tracking-wider text-slate-400 flex flex-wrap items-center gap-3"></div>
 
@@ -420,7 +413,7 @@
               <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-cyan-300 font-semibold">Final Consensus</span>
               <button id="btn-tts-consensus" class="px-2.5 py-1 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-[11px] font-mono uppercase tracking-wider text-cyan-300 border border-cyan-400/30 transition-all flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                <span id="tts-consensus-label">Listen</span>
+                <span id="tts-consensus-label">Audio</span>
               </button>
             </div>
             <div id="council-consensus-text" class="prose-hud text-sm text-slate-100"></div>
@@ -497,12 +490,11 @@
 
   <script>
     // =========================================================================
-    // PERSISTENT LOCALSTORAGE (API KEY, WORKING MODEL, HISTORY, TTS)
+    // PERSISTENT LOCALSTORAGE
     // =========================================================================
     const STORAGE_KEY_API = 'summa3000_gemini_key';
     const STORAGE_KEY_HISTORY = 'summa3000_summary_history';
     const STORAGE_KEY_TTS = 'summa3000_tts_prefs';
-    const STORAGE_KEY_MODEL = 'summa3000_working_model';
     const MAX_HISTORY_ITEMS = 30;
 
     const PREFERRED_MODELS = [
@@ -513,22 +505,9 @@
       { model: 'gemini-3.1-pro-preview', version: 'v1beta' }
     ];
 
-    const NARRATOR_PRESETS = {
-      gameshow: {
-        label: 'The Gameshow Host',
-        voiceName: 'Puck',
-        style: 'Read with upbeat, charismatic gameshow host energy—bright pacing, playful emphasis on key reveals, and punchy diction.'
-      },
-      latenight: {
-        label: 'The Late-Night DJ',
-        voiceName: 'Charon',
-        style: 'Read like a smooth, calm late-night FM radio DJ—warm, relaxed, slightly lowered pitch, unhurried pauses, and soothing.'
-      },
-      ad: {
-        label: 'The Ad Voiceover',
-        voiceName: 'Orus',
-        style: 'Read like a crisp, confident commercial voiceover—tight rhythm, clean articulation, subtle energy, and zero filler pauses.'
-      }
+    const AUDIO_VOICE_CONFIG = {
+      voiceName: 'Puck',
+      style: 'Read with clear, upbeat, charismatic energy—bright pacing, natural emphasis on key points, and punchy diction.'
     };
 
     const state = {
@@ -540,7 +519,6 @@
       sourceType: '',
       sourceUrl: '',
       youtubeId: '',
-      videoUri: '',
       summaries: { jock: '', nerd: '', professor: '' },
       lastConsensus: '',
       councilSpeeches: {},
@@ -576,16 +554,12 @@
 
     function saveApiKey(key) {
       state.apiKey = (key || '').trim();
-      if (state.apiKey) {
-        localStorage.setItem(STORAGE_KEY_API, state.apiKey);
-      } else {
-        localStorage.removeItem(STORAGE_KEY_API);
-      }
+      if (state.apiKey) localStorage.setItem(STORAGE_KEY_API, state.apiKey);
+      else localStorage.removeItem(STORAGE_KEY_API);
       updateApiKeyStatusUI();
     }
 
     let pendingKeyResolver = null;
-
     function openKeyModal() {
       const input = document.getElementById('api-key-input');
       input.value = state.apiKey || '';
@@ -605,18 +579,15 @@
       document.getElementById('key-modal').classList.add('hidden');
       const resolver = pendingKeyResolver;
       pendingKeyResolver = null;
-
       if (cancelled) {
         if (resolver) resolver.reject(new Error('API key is required to run this action.'));
         return;
       }
-
       const clean = (keyValue || '').trim();
       if (!clean) {
         if (resolver) resolver.reject(new Error('API key cannot be empty.'));
         return;
       }
-
       saveApiKey(clean);
       if (resolver) resolver.resolve(clean);
       else showBanner('API key saved to browser storage', 'success');
@@ -634,7 +605,6 @@
     document.getElementById('edit-key-btn').addEventListener('click', () => { closeDrawer(); openKeyModal(); });
     document.getElementById('forget-key-btn').addEventListener('click', () => {
       saveApiKey('');
-      localStorage.removeItem(STORAGE_KEY_MODEL);
       showBanner('Saved API key cleared', 'info');
     });
 
@@ -722,29 +692,21 @@
     });
 
     // =========================================================================
-    // NARRATION SYSTEM (3 PERSONALITIES VIA GEMINI TTS, NO SILENT FALLBACK)
+    // AUDIO SYSTEM (SINGLE GEMINI TTS VOICE + IN-MEMORY CACHE)
     // =========================================================================
     const TTS_RATES = [0.85, 1.0, 1.25, 1.5];
-    let ttsPrefs = { preset: 'gameshow', rateIdx: 1 };
+    let ttsPrefs = { rateIdx: 1 };
     try {
       const savedTts = JSON.parse(localStorage.getItem(STORAGE_KEY_TTS) || 'null');
-      if (savedTts) ttsPrefs = { ...ttsPrefs, ...savedTts };
+      if (savedTts && typeof savedTts.rateIdx === 'number') ttsPrefs.rateIdx = savedTts.rateIdx;
     } catch (_) {}
 
     let activeTtsTarget = null;
-    let activeAudioBlobUrl = '';
-
-    const voiceSelectEl = document.getElementById('tts-voice-select');
-    if (NARRATOR_PRESETS[ttsPrefs.preset]) voiceSelectEl.value = ttsPrefs.preset;
+    const audioCache = new Map();
 
     function saveTtsPrefs() {
       try { localStorage.setItem(STORAGE_KEY_TTS, JSON.stringify(ttsPrefs)); } catch (_) {}
     }
-
-    voiceSelectEl.addEventListener('change', (e) => {
-      ttsPrefs.preset = e.target.value;
-      saveTtsPrefs();
-    });
 
     const rateBtn = document.getElementById('tts-rate-btn');
     rateBtn.textContent = `${TTS_RATES[ttsPrefs.rateIdx].toFixed(2).replace(/\.00$/, '.0')}x`;
@@ -773,26 +735,21 @@
       const sumLbl = document.getElementById('tts-summary-label');
       const conLbl = document.getElementById('tts-consensus-label');
       const pauseBtn = document.getElementById('btn-tts-pause');
-      if (sumLbl) sumLbl.textContent = 'Listen';
-      if (conLbl) conLbl.textContent = 'Listen';
+      if (sumLbl) sumLbl.textContent = 'Audio';
+      if (conLbl) conLbl.textContent = 'Audio';
       if (pauseBtn) {
         pauseBtn.classList.add('hidden');
         pauseBtn.textContent = 'Pause';
       }
-      document.querySelectorAll('.member-tts-label').forEach(el => { el.textContent = 'Listen'; });
+      document.querySelectorAll('.member-tts-label').forEach(el => { el.textContent = 'Audio'; });
     }
 
     function stopSpeaking() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const audioEl = document.getElementById('tts-audio-player');
       if (audioEl) {
         audioEl.pause();
-        audioEl.removeAttribute('src');
+        audioEl.currentTime = 0;
         audioEl.classList.add('hidden');
-      }
-      if (activeAudioBlobUrl) {
-        URL.revokeObjectURL(activeAudioBlobUrl);
-        activeAudioBlobUrl = '';
       }
       resetTtsLabels();
     }
@@ -803,7 +760,6 @@
       const buffer = new ArrayBuffer(44 + pcmBytes.length);
       const view = new DataView(buffer);
       const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
-
       writeStr(0, 'RIFF');
       view.setUint32(4, 36 + pcmBytes.length, true);
       writeStr(8, 'WAVE');
@@ -848,16 +804,25 @@
         return;
       }
 
-      const presetKey = voiceSelectEl.value || 'gameshow';
-      const preset = NARRATOR_PRESETS[presetKey] || NARRATOR_PRESETS.gameshow;
+      const clipped = plain.slice(0, 6000);
+      if (audioCache.has(clipped)) {
+        activeTtsTarget = targetKey;
+        setActiveTtsLabel(targetKey, 'Stop');
+        audioEl.src = audioCache.get(clipped);
+        audioEl.playbackRate = TTS_RATES[ttsPrefs.rateIdx] || 1.0;
+        audioEl.classList.remove('hidden');
+        audioEl.onended = resetTtsLabels;
+        await audioEl.play();
+        return;
+      }
 
       try {
         const key = await getApiKey();
-        showBanner(`Generating ${preset.label} (${preset.voiceName})`);
+        showBanner('Generating audio');
         activeTtsTarget = targetKey;
         setActiveTtsLabel(targetKey, 'Stop');
 
-        const resp = await fetchWithTimeout(
+        const resp = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${encodeURIComponent(key)}`,
           {
             method: 'POST',
@@ -865,19 +830,18 @@
             body: JSON.stringify({
               contents: [{
                 parts: [{
-                  text: plain.slice(0, 6000),
-                  speech_metadata: { style: preset.style }
+                  text: clipped,
+                  speech_metadata: { style: AUDIO_VOICE_CONFIG.style }
                 }]
               }],
               generationConfig: {
                 responseModalities: ['AUDIO'],
                 speechConfig: {
-                  voiceConfig: { prebuiltVoiceConfig: { voiceName: preset.voiceName } }
+                  voiceConfig: { prebuiltVoiceConfig: { voiceName: AUDIO_VOICE_CONFIG.voiceName } }
                 }
               }
             })
-          },
-          45000
+          }
         );
 
         const data = await resp.json();
@@ -896,8 +860,10 @@
           ? pcmToWavBlob(bytes, 24000, 1, 16)
           : new Blob([bytes], { type: inlineAudio.mimeType || 'audio/wav' });
 
-        activeAudioBlobUrl = URL.createObjectURL(blob);
-        audioEl.src = activeAudioBlobUrl;
+        const blobUrl = URL.createObjectURL(blob);
+        audioCache.set(clipped, blobUrl);
+
+        audioEl.src = blobUrl;
         audioEl.playbackRate = TTS_RATES[ttsPrefs.rateIdx] || 1.0;
         audioEl.classList.remove('hidden');
         audioEl.onended = resetTtsLabels;
@@ -905,7 +871,7 @@
         hideBanner();
       } catch (err) {
         resetTtsLabels();
-        showBanner(`Gemini TTS failed (${preset.voiceName}): ${err.message}`, 'error');
+        showBanner(`Audio error: ${err.message}`, 'error');
       }
     }
 
@@ -948,32 +914,6 @@
       if (touchStartX < 36 && diff > 60) openDrawer();
       if (diff < -60 && !drawer.classList.contains('-translate-x-full')) closeDrawer();
     }, { passive: true });
-
-    // =========================================================================
-    // FAST MODEL CANDIDATES (CACHES LAST WORKING MODEL)
-    // =========================================================================
-    function buildModelCandidates() {
-      const list = [];
-      const seen = new Set();
-      try {
-        const cached = JSON.parse(localStorage.getItem(STORAGE_KEY_MODEL) || 'null');
-        if (cached?.model && cached?.version) {
-          list.push(cached);
-          seen.add(`${cached.version}:${cached.model}`);
-        }
-      } catch (_) {}
-      for (const item of PREFERRED_MODELS) {
-        const k = `${item.version}:${item.model}`;
-        if (!seen.has(k)) { seen.add(k); list.push(item); }
-      }
-      return list;
-    }
-
-    function fetchWithTimeout(url, options = {}, timeoutMs = 45000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
-    }
 
     // =========================================================================
     // UI HELPERS & NAVIGATION
@@ -1079,39 +1019,39 @@
       const candidates = isPost
         ? [
             async () => {
-              const r = await fetchWithTimeout(`https://corsproxy.io/?${encoded}`, {
+              const r = await fetch(`https://corsproxy.io/?${encoded}`, {
                 method: 'POST',
                 headers: options.headers || { 'Content-Type': 'application/json' },
                 body: options.body
-              }, 12000);
+              });
               if (!r.ok) throw new Error(`corsproxy POST ${r.status}`);
               return await r.text();
             },
             async () => {
-              const r = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, {
+              const r = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, {
                 method: 'POST',
                 headers: options.headers || { 'Content-Type': 'application/json' },
                 body: options.body
-              }, 12000);
+              });
               if (!r.ok) throw new Error(`codetabs POST ${r.status}`);
               return await r.text();
             }
           ]
         : [
             async () => {
-              const r = await fetchWithTimeout(`https://corsproxy.io/?${encoded}`, {}, 12000);
+              const r = await fetch(`https://corsproxy.io/?${encoded}`);
               if (!r.ok) throw new Error(`corsproxy ${r.status}`);
               return await r.text();
             },
             async () => {
-              const r = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encoded}`, {}, 12000);
+              const r = await fetch(`https://api.allorigins.win/get?url=${encoded}`);
               if (!r.ok) throw new Error(`allorigins ${r.status}`);
               const d = await r.json();
               if (!d?.contents) throw new Error('allorigins empty');
               return d.contents;
             },
             async () => {
-              const r = await fetchWithTimeout(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, {}, 12000);
+              const r = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encoded}`);
               if (!r.ok) throw new Error(`codetabs ${r.status}`);
               return await r.text();
             }
@@ -1299,7 +1239,7 @@
         if (lines.length) return { mode: 'transcript', title: videoTitle, text: lines.join('\n') };
       }
 
-      throw new Error('Captions could not be pulled automatically for this video (CORS/YouTube blocked). Paste the transcript into the text box below for an instant summary.');
+      throw new Error('Captions could not be pulled automatically for this video. Paste the transcript into the text box below for an instant summary.');
     }
 
     async function fetchArticleText(url) {
@@ -1332,13 +1272,19 @@
       const urlVal = document.getElementById('url-input').value.trim();
       const textVal = document.getElementById('text-input').value.trim();
 
-      if (textVal && !urlVal) {
+      if (textVal) {
         state.sourceText = textVal;
-        state.sourceUrl = '';
-        state.youtubeId = '';
-        state.videoUri = '';
-        if (!state.sourceTitle) state.sourceTitle = 'Pasted Text';
-        state.sourceType = 'TEXT';
+        const ytId = urlVal ? extractYouTubeVideoId(urlVal) : null;
+        if (ytId) {
+          state.sourceUrl = urlVal;
+          state.youtubeId = ytId;
+          state.sourceType = 'TRANSCRIPT';
+        } else {
+          state.sourceUrl = urlVal || '';
+          state.youtubeId = '';
+          if (!state.sourceType) state.sourceType = 'TEXT';
+        }
+        if (!state.sourceTitle) state.sourceTitle = ytId ? `YouTube Video (${ytId})` : 'Pasted Text';
         updateLoadedPill();
         return true;
       }
@@ -1352,7 +1298,6 @@
           state.sourceText = yt.text;
           state.sourceUrl = urlVal;
           state.youtubeId = ytId;
-          state.videoUri = '';
           state.sourceType = 'TRANSCRIPT';
           document.getElementById('text-input').value = yt.text;
           updateLoadedPill();
@@ -1364,7 +1309,6 @@
           state.sourceText = art.text;
           state.sourceUrl = urlVal;
           state.youtubeId = '';
-          state.videoUri = '';
           state.sourceType = 'ARTICLE';
           document.getElementById('text-input').value = art.text;
           updateLoadedPill();
@@ -1387,7 +1331,7 @@
     }
 
     // =========================================================================
-    // GEMINI API CLIENT: STREAMING (SSE) + NON-STREAMING + THINKING BUDGET
+    // GEMINI API CLIENT (STANDARD NON-RACED, RELIABLE)
     // =========================================================================
     function extractJsonPayload(rawText) {
       const trimmed = (rawText || '').trim();
@@ -1400,99 +1344,28 @@
       throw new Error('Model returned non-JSON output.');
     }
 
-    function buildGenerationConfig({ jsonMode = false, disableThinking = false }) {
-      const cfg = { maxOutputTokens: 8192 };
-      if (jsonMode) cfg.responseMimeType = 'application/json';
-      if (disableThinking) cfg.thinkingConfig = { thinkingBudget: 0 };
-      return cfg;
-    }
-
-    async function streamGeminiSummary({ systemInstruction, userPrompt, disableThinking = false, onChunk }) {
+    async function callGeminiWithFallback({ systemInstruction, userPrompt, jsonMode = false }) {
       const key = await getApiKey();
-      const candidates = buildModelCandidates();
       let lastError = null;
 
-      for (const candidate of candidates) {
-        const endpoint = `https://generativelanguage.googleapis.com/${candidate.version}/models/${candidate.model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
-        const payload = {
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: buildGenerationConfig({ disableThinking })
-        };
-        if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-
-        try {
-          const response = await fetchWithTimeout(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          }, 45000);
-
-          if (!response.ok) {
-            const errData = await response.json().catch(() => ({}));
-            const errMsg = errData?.error?.message || `HTTP ${response.status}`;
-            if (response.status === 400 && errMsg.toLowerCase().includes('api key')) saveApiKey('');
-            lastError = new Error(errMsg);
-            continue;
-          }
-
-          localStorage.setItem(STORAGE_KEY_MODEL, JSON.stringify(candidate));
-
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder();
-          let buffer = '';
-          let fullText = '';
-
-          while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-
-            for (const line of lines) {
-              if (!line.startsWith('data:')) continue;
-              const jsonStr = line.slice(5).trim();
-              if (!jsonStr || jsonStr === '[DONE]') continue;
-              try {
-                const parsed = JSON.parse(jsonStr);
-                const chunk = parsed?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-                if (chunk) {
-                  fullText += chunk;
-                  if (onChunk) onChunk(fullText);
-                }
-              } catch (_) {}
-            }
-          }
-
-          if (fullText.trim()) return fullText.trim();
-          lastError = new Error('Empty stream response.');
-        } catch (err) {
-          lastError = err.name === 'AbortError' ? new Error('Request timed out — trying next model.') : err;
-        }
-      }
-
-      throw lastError || new Error('No compatible model succeeded for this request.');
-    }
-
-    async function callGeminiWithFallback({ systemInstruction, userPrompt, jsonMode = false, disableThinking = false }) {
-      const key = await getApiKey();
-      const candidates = buildModelCandidates();
-      let lastError = null;
-
-      for (const candidate of candidates) {
+      for (const candidate of PREFERRED_MODELS) {
         const endpoint = `https://generativelanguage.googleapis.com/${candidate.version}/models/${candidate.model}:generateContent?key=${encodeURIComponent(key)}`;
         const payload = {
           contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: buildGenerationConfig({ jsonMode, disableThinking })
+          generationConfig: {
+            maxOutputTokens: 8192,
+            temperature: 0.2
+          }
         };
+        if (jsonMode) payload.generationConfig.responseMimeType = 'application/json';
         if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
 
         try {
-          const response = await fetchWithTimeout(endpoint, {
+          const response = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
-          }, 45000);
+          });
 
           const data = await response.json();
           if (!response.ok) {
@@ -1505,11 +1378,9 @@
           const outputText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
           if (!outputText) { lastError = new Error('Empty model response.'); continue; }
           if (jsonMode) extractJsonPayload(outputText);
-
-          localStorage.setItem(STORAGE_KEY_MODEL, JSON.stringify(candidate));
           return outputText;
         } catch (err) {
-          lastError = err.name === 'AbortError' ? new Error('Request timed out.') : err;
+          lastError = err;
         }
       }
 
@@ -1517,7 +1388,7 @@
     }
 
     // =========================================================================
-    // SUMMARY ENGINE (STREAMING LIVE OUTPUT)
+    // SUMMARY ENGINE
     // =========================================================================
     function getDepthPrompt(depth) {
       if (depth === 'jock') {
@@ -1529,7 +1400,7 @@
       return `MODE: NERD (Medium & Structured).\n- Deliver a clear synthesis with:\n  1. Core Takeaway\n  2. Key Concepts & Takeaways\n  3. Practical Implications or Examples`;
     }
 
-    async function generateSummary(forceRefresh = false) {
+    async function generateSummary() {
       try {
         stopSpeaking();
         await ensureSourceLoaded();
@@ -1540,19 +1411,15 @@
         metaEl.classList.remove('hidden');
         metaEl.innerHTML = `<span class="px-2.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">${state.depth.toUpperCase()}</span><span>${escapeHtml(state.sourceTitle || 'UNTITLED')}</span>`;
         syncYouTubeEmbed();
-        outEl.innerHTML = `<div class="py-12 text-center space-y-3"><div class="w-8 h-8 mx-auto rounded-full border-2 border-cyan-400/25 border-t-cyan-400 animate-spin"></div><p class="text-xs font-mono tracking-[0.22em] text-cyan-300 uppercase">Streaming ${state.depth}</p></div>`;
-        showBanner(`Streaming (${state.depth})`);
+        outEl.innerHTML = `<div class="py-12 text-center space-y-3"><div class="w-8 h-8 mx-auto rounded-full border-2 border-cyan-400/25 border-t-cyan-400 animate-spin"></div><p class="text-xs font-mono tracking-[0.22em] text-cyan-300 uppercase">Summarizing (${state.depth})</p></div>`;
+        showBanner(`Summarizing (${state.depth})`);
 
-        const systemInstruction = `You are SUMMA-3000, a zero-hallucination synthesis engine. Rely strictly on the provided source. Never fabricate facts or external claims not in the source. Preserve [MM:SS] timestamps when present.`;
+        const systemInstruction = `You are SUMMA-3000, a zero-hallucination synthesis engine. Rely strictly on the provided source. Never fabricate facts or external claims not in the source. If a detail is not in the source, say "Not stated in source." Preserve [MM:SS] timestamps when present.`;
         const sourceBlock = `<SOURCE_DOCUMENT title="${state.sourceTitle}">\n${state.sourceText.slice(0, 120000)}\n</SOURCE_DOCUMENT>`;
 
-        const result = await streamGeminiSummary({
+        const result = await callGeminiWithFallback({
           systemInstruction,
-          userPrompt: `${getDepthPrompt(state.depth)}\n\n${sourceBlock}`,
-          disableThinking: state.depth !== 'professor',
-          onChunk: (partialMarkdown) => {
-            outEl.innerHTML = marked.parse(partialMarkdown);
-          }
+          userPrompt: `${getDepthPrompt(state.depth)}\n\n${sourceBlock}`
         });
 
         state.summaries[state.depth] = result;
@@ -1614,8 +1481,7 @@ Keep each to 3-5 sentences.`;
         const r1Raw = await callGeminiWithFallback({
           systemInstruction: round1System,
           userPrompt: `PROMPT: "${promptInput}"${contextBlock}`,
-          jsonMode: true,
-          disableThinking: true
+          jsonMode: true
         });
         const r1 = extractJsonPayload(r1Raw);
 
@@ -1626,8 +1492,7 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
         const r2Raw = await callGeminiWithFallback({
           systemInstruction: round2System,
           userPrompt: `PROMPT: "${promptInput}"\n\nROUND 1:\n${JSON.stringify(r1, null, 2)}`,
-          jsonMode: true,
-          disableThinking: true
+          jsonMode: true
         });
         const r2 = extractJsonPayload(r2Raw);
 
@@ -1649,7 +1514,7 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono ${member.badge}">${member.tag}</span>
                   </div>
                   <button onclick="narrateCouncilMember('${member.id}')" class="px-2 py-0.5 rounded bg-[#161E28] hover:bg-[#1E2936] text-[10px] font-mono uppercase tracking-wider text-cyan-300 border border-cyan-400/25 transition-all">
-                    <span id="tts-member-${member.id}" class="member-tts-label">Listen</span>
+                    <span id="tts-member-${member.id}" class="member-tts-label">Audio</span>
                   </button>
                 </div>
                 <div class="text-sm text-slate-200 leading-relaxed">${opening}</div>
@@ -1678,8 +1543,7 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
         const rawJson = await callGeminiWithFallback({
           systemInstruction,
           userPrompt: `<SOURCE_DOCUMENT title="${state.sourceTitle}">\n${state.sourceText.slice(0, 90000)}\n</SOURCE_DOCUMENT>`,
-          jsonMode: true,
-          disableThinking: true
+          jsonMode: true
         });
         state.mindMapData = extractJsonPayload(rawJson);
         state.mapTransform = { x: 90, y: 260, scale: 0.95 };
@@ -1799,7 +1663,7 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
       btn.addEventListener('click', () => {
         setDepth(btn.dataset.depth);
         if (state.summaries[state.depth]) renderSummaryOutput(state.summaries[state.depth]);
-        else if (state.sourceText) generateSummary(false);
+        else if (state.sourceText) generateSummary();
       });
     });
 
@@ -1810,7 +1674,7 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
         showBanner(`Reading ${file.name}`);
         const text = file.name.toLowerCase().endsWith('.pdf') ? await extractPdfText(file) : await file.text();
         state.sourceText = text; state.sourceTitle = file.name; state.sourceType = 'FILE';
-        state.sourceUrl = ''; state.youtubeId = ''; state.videoUri = '';
+        state.sourceUrl = ''; state.youtubeId = '';
         document.getElementById('url-input').value = '';
         document.getElementById('text-input').value = text;
         document.getElementById('file-label').textContent = file.name.slice(0, 16);
@@ -1825,15 +1689,15 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
       document.getElementById('url-input').value = '';
       document.getElementById('text-input').value = '';
       document.getElementById('file-label').textContent = 'Attach File';
-      state.sourceText = ''; state.sourceTitle = ''; state.sourceUrl = ''; state.youtubeId = ''; state.videoUri = '';
+      state.sourceText = ''; state.sourceTitle = ''; state.sourceUrl = ''; state.youtubeId = '';
       state.summaries = { jock: '', nerd: '', professor: '' };
       document.getElementById('loaded-source-pill').classList.add('hidden');
       syncYouTubeEmbed();
       hideBanner();
     });
 
-    document.getElementById('btn-run-summary').addEventListener('click', () => generateSummary(false));
-    document.getElementById('btn-regenerate-summary').addEventListener('click', () => generateSummary(true));
+    document.getElementById('btn-run-summary').addEventListener('click', () => generateSummary());
+    document.getElementById('btn-regenerate-summary').addEventListener('click', () => generateSummary());
     document.getElementById('btn-run-mindmap').addEventListener('click', () => generateMindMap());
     document.getElementById('btn-generate-map').addEventListener('click', () => generateMindMap());
     document.getElementById('btn-tts-summary').addEventListener('click', () => toggleSpeech(state.summaries[state.depth], 'summary'));
