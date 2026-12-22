@@ -205,11 +205,16 @@
       </div>
     </div>
 
-    <!-- AUDIO SPEED + API KEY MEMORY -->
+    <!-- NARRATION VOICE & SPEED + API KEY MEMORY -->
     <div class="pt-3.5 border-t border-cyan-400/15 shrink-0 space-y-2.5">
-      <div class="px-3 py-2.5 rounded-xl bg-[#0A0E13] border border-cyan-400/20 flex items-center justify-between">
-        <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-300">Audio Speed</span>
-        <button id="tts-rate-btn" class="px-2 py-0.5 rounded bg-cyan-400/15 hover:bg-cyan-400/25 text-[10px] font-mono text-cyan-200 transition-colors">1.0x</button>
+      <div class="px-3 py-2.5 rounded-xl bg-[#0A0E13] border border-cyan-400/20 space-y-2">
+        <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-cyan-300">
+          <span>Narration Voice</span>
+          <button id="tts-rate-btn" class="px-1.5 py-0.5 rounded bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-200 transition-colors">1.0x</button>
+        </div>
+        <select id="tts-voice-select" class="w-full bg-[#111720] border border-slate-700/80 focus:border-cyan-400/60 focus:outline-none rounded-lg px-2 py-1.5 text-[11px] font-mono text-slate-200">
+          <option value="">Default System Voice</option>
+        </select>
       </div>
 
       <div class="px-3 py-2.5 rounded-xl text-xs font-mono tracking-wider flex items-center justify-between bg-[#0A0E13] border border-cyan-400/20 text-slate-300">
@@ -284,7 +289,7 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <label for="text-input" class="block font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400">
-                Text / Essay / Notes / Transcript
+                Text / Essay / Notes
               </label>
               <button id="clear-input-btn" class="font-mono text-[11px] tracking-wider uppercase text-slate-400 hover:text-rose-300 transition-colors">
                 Clear
@@ -293,7 +298,7 @@
             <textarea
               id="text-input"
               rows="7"
-              placeholder="Paste text, essay, article, notes, or YouTube transcript..."
+              placeholder="Paste text, essay, article, or notes..."
               class="w-full bg-[#0B0F14] border border-slate-700/80 focus:border-cyan-400/70 focus:outline-none rounded-xl p-4 text-sm text-slate-100 placeholder-slate-500 leading-relaxed resize-y"
             ></textarea>
           </div>
@@ -340,15 +345,15 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-regenerate-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
-                Regenerate
-              </button>
-              <button id="btn-tts-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-cyan-300 border border-cyan-400/30 transition-all flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              <button id="btn-tts-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-cyan-300 border border-cyan-400/35 transition-all flex items-center gap-1.5" title="Click to Listen; click again while playing to Pause/Resume">
+                <svg id="tts-summary-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                 <span id="tts-summary-label">Audio</span>
               </button>
-              <button id="btn-tts-pause" class="hidden px-2.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-amber-300 border border-amber-400/30 transition-all">
-                Pause
+              <button id="btn-tts-stop" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-xs font-mono uppercase tracking-wider text-rose-300 border border-rose-400/30 transition-all">
+                Stop
+              </button>
+              <button id="btn-regenerate-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
+                Regenerate
               </button>
               <button id="btn-copy-summary" class="px-3.5 py-1.5 rounded-lg bg-[#161E28] hover:bg-[#1E2936] text-xs font-mono uppercase tracking-wider text-slate-200 border border-slate-700 transition-all">
                 Copy
@@ -359,21 +364,21 @@
             </div>
           </div>
 
-          <audio id="tts-audio-player" class="hidden w-full h-9" controls></audio>
+          <!-- YOUTUBE EMBED PLAYER (SHOWN WHEN A YOUTUBE VIDEO IS LOADED) -->
+          <div id="summary-yt-embed" class="hidden rounded-xl overflow-hidden border border-cyan-400/25 bg-[#090D12]">
+            <div class="aspect-video w-full">
+              <iframe
+                id="summary-yt-iframe"
+                class="w-full h-full"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </div>
 
           <div id="summary-meta" class="hidden text-[11px] font-mono tracking-wider text-slate-400 flex flex-wrap items-center gap-3"></div>
-
-          <!-- YouTube-only embed (hidden for articles, files, and pasted text) -->
-          <div id="youtube-embed-wrap" class="hidden rounded-xl overflow-hidden border border-cyan-400/25 bg-[#0B0F14] aspect-video">
-            <iframe
-              id="youtube-embed-frame"
-              class="w-full h-full"
-              title="YouTube source video"
-              referrerpolicy="strict-origin-when-cross-origin"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-          </div>
 
           <div id="summary-output" class="prose-hud min-h-[260px]">
             <div class="h-60 flex flex-col items-center justify-center text-center text-slate-500 font-mono text-xs tracking-wider uppercase">
@@ -490,7 +495,7 @@
 
   <script>
     // =========================================================================
-    // PERSISTENT LOCALSTORAGE
+    // PERSISTENT LOCALSTORAGE (API KEY MEMORY + SUMMARY HISTORY) & MODELS
     // =========================================================================
     const STORAGE_KEY_API = 'summa3000_gemini_key';
     const STORAGE_KEY_HISTORY = 'summa3000_summary_history';
@@ -498,17 +503,17 @@
     const MAX_HISTORY_ITEMS = 30;
 
     const PREFERRED_MODELS = [
-      { model: 'gemini-2.5-flash', version: 'v1beta' },
-      { model: 'gemini-2.5-flash-lite', version: 'v1beta' },
-      { model: 'gemini-2.0-flash', version: 'v1beta' },
+      { model: 'gemini-3.8-flash', version: 'v1beta' },
+      { model: 'gemini-3.8-flash', version: 'v1' },
+      { model: 'gemini-3.7-flash', version: 'v1beta' },
+      { model: 'gemini-3.6-flash', version: 'v1beta' },
       { model: 'gemini-3-flash-preview', version: 'v1beta' },
-      { model: 'gemini-3.1-pro-preview', version: 'v1beta' }
+      { model: 'gemini-3.1-pro-preview', version: 'v1beta' },
+      { model: 'gemini-4-hydrogen', version: 'v1beta' },
+      { model: 'gemini-4-neon', version: 'v1beta' },
+      { model: 'gemini-2.5-flash', version: 'v1beta' },
+      { model: 'gemini-2.5-flash-lite', version: 'v1beta' }
     ];
-
-    const AUDIO_VOICE_CONFIG = {
-      voiceName: 'Puck',
-      style: 'Read with clear, upbeat, charismatic energy—bright pacing, natural emphasis on key points, and punchy diction.'
-    };
 
     const state = {
       apiKey: localStorage.getItem(STORAGE_KEY_API) || '',
@@ -517,13 +522,14 @@
       sourceText: '',
       sourceTitle: '',
       sourceType: '',
-      sourceUrl: '',
-      youtubeId: '',
+      videoId: '',
+      videoUri: '',
       summaries: { jock: '', nerd: '', professor: '' },
       lastConsensus: '',
       councilSpeeches: {},
       mindMapData: null,
-      mapTransform: { x: 90, y: 260, scale: 0.95 }
+      mapTransform: { x: 90, y: 260, scale: 0.95 },
+      discoveredModelsCache: {}
     };
 
     try {
@@ -554,12 +560,16 @@
 
     function saveApiKey(key) {
       state.apiKey = (key || '').trim();
-      if (state.apiKey) localStorage.setItem(STORAGE_KEY_API, state.apiKey);
-      else localStorage.removeItem(STORAGE_KEY_API);
+      if (state.apiKey) {
+        localStorage.setItem(STORAGE_KEY_API, state.apiKey);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+      }
       updateApiKeyStatusUI();
     }
 
     let pendingKeyResolver = null;
+
     function openKeyModal() {
       const input = document.getElementById('api-key-input');
       input.value = state.apiKey || '';
@@ -568,7 +578,9 @@
     }
 
     function getApiKey() {
-      if (state.apiKey && state.apiKey.trim()) return Promise.resolve(state.apiKey.trim());
+      if (state.apiKey && state.apiKey.trim()) {
+        return Promise.resolve(state.apiKey.trim());
+      }
       return new Promise((resolve, reject) => {
         pendingKeyResolver = { resolve, reject };
         openKeyModal();
@@ -576,33 +588,49 @@
     }
 
     function settleKeyModal(keyValue, cancelled = false) {
-      document.getElementById('key-modal').classList.add('hidden');
+      const modal = document.getElementById('key-modal');
+      modal.classList.add('hidden');
       const resolver = pendingKeyResolver;
       pendingKeyResolver = null;
+
       if (cancelled) {
         if (resolver) resolver.reject(new Error('API key is required to run this action.'));
         return;
       }
+
       const clean = (keyValue || '').trim();
       if (!clean) {
         if (resolver) resolver.reject(new Error('API key cannot be empty.'));
         return;
       }
+
       saveApiKey(clean);
-      if (resolver) resolver.resolve(clean);
-      else showBanner('API key saved to browser storage', 'success');
+      if (resolver) {
+        resolver.resolve(clean);
+      } else {
+        showBanner('API key saved to browser storage', 'success');
+      }
     }
 
-    document.getElementById('confirm-key-btn').addEventListener('click', () => settleKeyModal(document.getElementById('api-key-input').value, false));
+    document.getElementById('confirm-key-btn').addEventListener('click', () => {
+      settleKeyModal(document.getElementById('api-key-input').value, false);
+    });
+
     document.getElementById('api-key-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
         settleKeyModal(document.getElementById('api-key-input').value, false);
       }
     });
+
     document.getElementById('cancel-key-btn').addEventListener('click', () => settleKeyModal('', true));
     document.getElementById('close-key-modal').addEventListener('click', () => settleKeyModal('', true));
-    document.getElementById('edit-key-btn').addEventListener('click', () => { closeDrawer(); openKeyModal(); });
+
+    document.getElementById('edit-key-btn').addEventListener('click', () => {
+      closeDrawer();
+      openKeyModal();
+    });
+
     document.getElementById('forget-key-btn').addEventListener('click', () => {
       saveApiKey('');
       showBanner('Saved API key cleared', 'info');
@@ -628,14 +656,13 @@
         .replace(/"/g, '&quot;');
     }
 
-    function addToHistory({ title, depth, markdown, sourceType, sourceUrl = '', youtubeId = '' }) {
+    function addToHistory({ title, depth, markdown, sourceType, videoId = '' }) {
       const entry = {
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         title: title || 'Untitled Summary',
         depth: depth || 'nerd',
         sourceType: sourceType || 'TEXT',
-        sourceUrl,
-        youtubeId,
+        videoId: videoId || '',
         markdown,
         createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
       };
@@ -650,8 +677,7 @@
       stopSpeaking();
       state.sourceTitle = item.title;
       state.sourceType = item.sourceType || 'HISTORY';
-      state.sourceUrl = item.sourceUrl || '';
-      state.youtubeId = item.youtubeId || extractYouTubeVideoId(state.sourceUrl) || '';
+      state.videoId = item.videoId || '';
       setDepth(item.depth || 'nerd');
       state.summaries[state.depth] = item.markdown;
       renderSummaryOutput(item.markdown);
@@ -671,6 +697,7 @@
         container.innerHTML = `<p class="text-[11px] font-mono text-slate-500 py-3">No saved summaries yet.</p>`;
         return;
       }
+
       container.innerHTML = state.history.map(item => `
         <div onclick="loadHistoryItem('${item.id}')" class="group cursor-pointer p-2.5 rounded-xl bg-[#111720] hover:bg-[#17212E] border border-slate-800/90 hover:border-cyan-400/35 transition-all flex items-start justify-between gap-2">
           <div class="min-w-0 flex-1 space-y-1">
@@ -692,30 +719,52 @@
     });
 
     // =========================================================================
-    // AUDIO SYSTEM (SINGLE GEMINI TTS VOICE + IN-MEMORY CACHE)
+    // NARRATION SYSTEM (UPDATED AUDIO TOGGLE + PAUSE/RESUME + STOP)
     // =========================================================================
     const TTS_RATES = [0.85, 1.0, 1.25, 1.5];
-    let ttsPrefs = { rateIdx: 1 };
+    let ttsPrefs = { voiceURI: '', rateIdx: 1 };
     try {
       const savedTts = JSON.parse(localStorage.getItem(STORAGE_KEY_TTS) || 'null');
-      if (savedTts && typeof savedTts.rateIdx === 'number') ttsPrefs.rateIdx = savedTts.rateIdx;
+      if (savedTts) ttsPrefs = { ...ttsPrefs, ...savedTts };
     } catch (_) {}
 
+    let availableVoices = [];
     let activeTtsTarget = null;
-    const audioCache = new Map();
 
     function saveTtsPrefs() {
-      try { localStorage.setItem(STORAGE_KEY_TTS, JSON.stringify(ttsPrefs)); } catch (_) {}
+      try {
+        localStorage.setItem(STORAGE_KEY_TTS, JSON.stringify(ttsPrefs));
+      } catch (_) {}
     }
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const select = document.getElementById('tts-voice-select');
+      if (!select) return;
+
+      const currentVal = ttsPrefs.voiceURI || select.value;
+      select.innerHTML = `<option value="">Default System Voice</option>` + availableVoices.map(v => {
+        const selected = v.voiceURI === currentVal ? 'selected' : '';
+        return `<option value="${escapeHtml(v.voiceURI)}" ${selected}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`;
+      }).join('');
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    document.getElementById('tts-voice-select').addEventListener('change', (e) => {
+      ttsPrefs.voiceURI = e.target.value;
+      saveTtsPrefs();
+    });
 
     const rateBtn = document.getElementById('tts-rate-btn');
     rateBtn.textContent = `${TTS_RATES[ttsPrefs.rateIdx].toFixed(2).replace(/\.00$/, '.0')}x`;
     rateBtn.addEventListener('click', () => {
       ttsPrefs.rateIdx = (ttsPrefs.rateIdx + 1) % TTS_RATES.length;
-      const rate = TTS_RATES[ttsPrefs.rateIdx];
-      rateBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, '.0')}x`;
-      const audioEl = document.getElementById('tts-audio-player');
-      if (audioEl) audioEl.playbackRate = rate;
+      rateBtn.textContent = `${TTS_RATES[ttsPrefs.rateIdx].toFixed(2).replace(/\.00$/, '.0')}x`;
       saveTtsPrefs();
     });
 
@@ -734,66 +783,47 @@
       activeTtsTarget = null;
       const sumLbl = document.getElementById('tts-summary-label');
       const conLbl = document.getElementById('tts-consensus-label');
-      const pauseBtn = document.getElementById('btn-tts-pause');
+      const stopBtn = document.getElementById('btn-tts-stop');
       if (sumLbl) sumLbl.textContent = 'Audio';
       if (conLbl) conLbl.textContent = 'Audio';
-      if (pauseBtn) {
-        pauseBtn.classList.add('hidden');
-        pauseBtn.textContent = 'Pause';
-      }
-      document.querySelectorAll('.member-tts-label').forEach(el => { el.textContent = 'Audio'; });
+      if (stopBtn) stopBtn.classList.add('hidden');
+      document.querySelectorAll('.member-tts-label').forEach(el => {
+        el.textContent = 'Audio';
+      });
     }
 
     function stopSpeaking() {
-      const audioEl = document.getElementById('tts-audio-player');
-      if (audioEl) {
-        audioEl.pause();
-        audioEl.currentTime = 0;
-        audioEl.classList.add('hidden');
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
       }
       resetTtsLabels();
     }
 
-    function pcmToWavBlob(pcmBytes, sampleRate = 24000, numChannels = 1, bitsPerSample = 16) {
-      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
-      const blockAlign = numChannels * (bitsPerSample / 8);
-      const buffer = new ArrayBuffer(44 + pcmBytes.length);
-      const view = new DataView(buffer);
-      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + pcmBytes.length, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, numChannels, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, byteRate, true);
-      view.setUint16(32, blockAlign, true);
-      view.setUint16(34, bitsPerSample, true);
-      writeStr(36, 'data');
-      view.setUint32(40, pcmBytes.length, true);
-      new Uint8Array(buffer, 44).set(pcmBytes);
-      return new Blob([buffer], { type: 'audio/wav' });
-    }
-
-    function setActiveTtsLabel(targetKey, text) {
-      if (targetKey === 'summary') {
-        document.getElementById('tts-summary-label').textContent = text;
-        const pauseBtn = document.getElementById('btn-tts-pause');
-        if (text === 'Stop') pauseBtn.classList.remove('hidden');
-      } else if (targetKey === 'consensus') {
-        document.getElementById('tts-consensus-label').textContent = text;
-      } else if (targetKey.startsWith('member:')) {
-        const lbl = document.getElementById(`tts-member-${targetKey.split(':')[1]}`);
-        if (lbl) lbl.textContent = text;
+    function toggleSpeech(mdText, targetKey) {
+      if (!('speechSynthesis' in window)) {
+        showBanner('Text-to-Speech is not supported in this browser.', 'error');
+        return;
       }
-    }
 
-    async function toggleSpeech(mdText, targetKey) {
-      const audioEl = document.getElementById('tts-audio-player');
-      if (activeTtsTarget === targetKey && !audioEl.paused && audioEl.src) {
-        stopSpeaking();
+      const synth = window.speechSynthesis;
+      if (activeTtsTarget === targetKey && (synth.speaking || synth.paused)) {
+        if (synth.paused) {
+          synth.resume();
+          if (targetKey === 'summary') document.getElementById('tts-summary-label').textContent = 'Pause';
+          if (targetKey === 'consensus') document.getElementById('tts-consensus-label').textContent = 'Pause';
+          if (targetKey.startsWith('member:')) {
+            const lbl = document.getElementById(`tts-member-${targetKey.split(':')[1]}`);
+            if (lbl) lbl.textContent = 'Pause';
+          }
+        } else {
+          synth.pause();
+          if (targetKey === 'summary') document.getElementById('tts-summary-label').textContent = 'Resume';
+          if (targetKey === 'consensus') document.getElementById('tts-consensus-label').textContent = 'Resume';
+          if (targetKey.startsWith('member:')) {
+            const lbl = document.getElementById(`tts-member-${targetKey.split(':')[1]}`);
+            if (lbl) lbl.textContent = 'Resume';
+          }
+        }
         return;
       }
 
@@ -804,88 +834,57 @@
         return;
       }
 
-      const clipped = plain.slice(0, 6000);
-      if (audioCache.has(clipped)) {
-        activeTtsTarget = targetKey;
-        setActiveTtsLabel(targetKey, 'Stop');
-        audioEl.src = audioCache.get(clipped);
-        audioEl.playbackRate = TTS_RATES[ttsPrefs.rateIdx] || 1.0;
-        audioEl.classList.remove('hidden');
-        audioEl.onended = resetTtsLabels;
-        await audioEl.play();
-        return;
+      const utterance = new SpeechSynthesisUtterance(plain);
+      utterance.rate = TTS_RATES[ttsPrefs.rateIdx] || 1.0;
+
+      if (ttsPrefs.voiceURI) {
+        const matched = availableVoices.find(v => v.voiceURI === ttsPrefs.voiceURI);
+        if (matched) utterance.voice = matched;
       }
 
-      try {
-        const key = await getApiKey();
-        showBanner('Generating audio');
-        activeTtsTarget = targetKey;
-        setActiveTtsLabel(targetKey, 'Stop');
+      utterance.onend = resetTtsLabels;
+      utterance.onerror = resetTtsLabels;
 
-        const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${encodeURIComponent(key)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: clipped,
-                  speech_metadata: { style: AUDIO_VOICE_CONFIG.style }
-                }]
-              }],
-              generationConfig: {
-                responseModalities: ['AUDIO'],
-                speechConfig: {
-                  voiceConfig: { prebuiltVoiceConfig: { voiceName: AUDIO_VOICE_CONFIG.voiceName } }
-                }
-              }
-            })
-          }
-        );
-
-        const data = await resp.json();
-        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-
-        const inlineAudio = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-        if (!inlineAudio?.data) throw new Error('No audio returned by TTS model.');
-
-        const binary = atob(inlineAudio.data);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-
-        const mime = (inlineAudio.mimeType || '').toLowerCase();
-        const isRawPcm = mime.includes('pcm') || mime.includes('l16');
-        const blob = isRawPcm
-          ? pcmToWavBlob(bytes, 24000, 1, 16)
-          : new Blob([bytes], { type: inlineAudio.mimeType || 'audio/wav' });
-
-        const blobUrl = URL.createObjectURL(blob);
-        audioCache.set(clipped, blobUrl);
-
-        audioEl.src = blobUrl;
-        audioEl.playbackRate = TTS_RATES[ttsPrefs.rateIdx] || 1.0;
-        audioEl.classList.remove('hidden');
-        audioEl.onended = resetTtsLabels;
-        await audioEl.play();
-        hideBanner();
-      } catch (err) {
-        resetTtsLabels();
-        showBanner(`Audio error: ${err.message}`, 'error');
+      activeTtsTarget = targetKey;
+      if (targetKey === 'summary') {
+        document.getElementById('tts-summary-label').textContent = 'Pause';
+        document.getElementById('btn-tts-stop').classList.remove('hidden');
+      } else if (targetKey === 'consensus') {
+        document.getElementById('tts-consensus-label').textContent = 'Pause';
+      } else if (targetKey.startsWith('member:')) {
+        const memberId = targetKey.split(':')[1];
+        const lbl = document.getElementById(`tts-member-${memberId}`);
+        if (lbl) lbl.textContent = 'Pause';
       }
+
+      synth.speak(utterance);
     }
 
-    document.getElementById('btn-tts-pause').addEventListener('click', () => {
-      const audioEl = document.getElementById('tts-audio-player');
-      const pauseBtn = document.getElementById('btn-tts-pause');
-      if (audioEl && audioEl.src) {
-        if (audioEl.paused) { audioEl.play(); pauseBtn.textContent = 'Pause'; }
-        else { audioEl.pause(); pauseBtn.textContent = 'Resume'; }
-      }
-    });
+    document.getElementById('btn-tts-stop').addEventListener('click', stopSpeaking);
 
     function narrateCouncilMember(memberId) {
-      toggleSpeech(state.councilSpeeches[memberId] || '', `member:${memberId}`);
+      const text = state.councilSpeeches[memberId] || '';
+      toggleSpeech(text, `member:${memberId}`);
+    }
+
+    // =========================================================================
+    // YOUTUBE EMBED SYNC
+    // =========================================================================
+    function syncYouTubeEmbed() {
+      const wrap = document.getElementById('summary-yt-embed');
+      const iframe = document.getElementById('summary-yt-iframe');
+      const vid = state.videoId || extractYouTubeVideoId(document.getElementById('url-input').value.trim()) || '';
+
+      if (vid) {
+        const targetSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}`;
+        if (iframe.src !== targetSrc) {
+          iframe.src = targetSrc;
+        }
+        wrap.classList.remove('hidden');
+      } else {
+        iframe.src = '';
+        wrap.classList.add('hidden');
+      }
     }
 
     // =========================================================================
@@ -898,6 +897,7 @@
       drawer.classList.remove('-translate-x-full');
       drawerOverlay.classList.remove('opacity-0', 'pointer-events-none');
     }
+
     function closeDrawer() {
       drawer.classList.add('-translate-x-full');
       drawerOverlay.classList.add('opacity-0', 'pointer-events-none');
@@ -908,12 +908,75 @@
     drawerOverlay.addEventListener('click', closeDrawer);
 
     let touchStartX = 0;
-    document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
     document.addEventListener('touchend', (e) => {
-      const diff = e.changedTouches[0].screenX - touchStartX;
+      const touchEndX = e.changedTouches[0].screenX;
+      const diff = touchEndX - touchStartX;
       if (touchStartX < 36 && diff > 60) openDrawer();
       if (diff < -60 && !drawer.classList.contains('-translate-x-full')) closeDrawer();
     }, { passive: true });
+
+    // =========================================================================
+    // MODEL DISCOVERY & FALLBACK
+    // =========================================================================
+    function isCompatibleGenerateModel(modelId, supportedMethods = []) {
+      const id = modelId.toLowerCase();
+      const supportsGenerate = !supportedMethods.length || supportedMethods.includes('generateContent');
+      if (!supportsGenerate) return false;
+      const excluded = ['tts', 'live', 'image', 'imagen', 'veo', 'embedding', 'aqa', 'transcribe', 'robotics', 'computer-use'];
+      return !excluded.some(k => id.includes(k));
+    }
+
+    async function buildModelCandidates(apiKey) {
+      const list = [...PREFERRED_MODELS];
+      const seen = new Set(list.map(x => `${x.version}:${x.model}`));
+
+      if (!state.discoveredModelsCache[apiKey]) {
+        const discovered = [];
+        for (const ver of ['v1beta', 'v1']) {
+          try {
+            const resp = await fetch(`https://generativelanguage.googleapis.com/${ver}/models?key=${encodeURIComponent(apiKey)}&pageSize=100`);
+            if (resp.ok) {
+              const json = await resp.json();
+              for (const m of (json.models || [])) {
+                const rawName = (m.name || '').replace(/^models\//, '');
+                const methods = m.supportedGenerationMethods || [];
+                if (rawName && isCompatibleGenerateModel(rawName, methods)) {
+                  discovered.push({ model: rawName, version: ver });
+                }
+              }
+            }
+          } catch (_) {}
+        }
+        discovered.sort((a, b) => {
+          const score = (s) => {
+            if (s.includes('3.8')) return 100;
+            if (s.includes('3.7')) return 95;
+            if (s.includes('3.6')) return 90;
+            if (s.includes('4-')) return 88;
+            if (s.includes('3-flash') || s.includes('3.1')) return 85;
+            if (s.includes('flash')) return 70;
+            if (s.includes('pro')) return 60;
+            return 40;
+          };
+          return score(b.model) - score(a.model);
+        });
+        state.discoveredModelsCache[apiKey] = discovered;
+      }
+
+      for (const item of state.discoveredModelsCache[apiKey]) {
+        const key = `${item.version}:${item.model}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          list.push(item);
+        }
+      }
+
+      return list;
+    }
 
     // =========================================================================
     // UI HELPERS & NAVIGATION
@@ -939,20 +1002,29 @@
       }
     }
 
-    function hideBanner() { document.getElementById('status-banner').classList.add('hidden'); }
+    function hideBanner() {
+      document.getElementById('status-banner').classList.add('hidden');
+    }
 
-    const TAB_TITLES = { upload: 'Upload', summary: 'Summary', council: 'AI Council', mindmap: 'Mind Map' };
+    const TAB_TITLES = {
+      upload: 'Upload',
+      summary: 'Summary',
+      council: 'AI Council',
+      mindmap: 'Mind Map'
+    };
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-page').forEach(p => p.classList.add('hidden'));
       document.getElementById(`page-${tabName}`).classList.remove('hidden');
       document.getElementById('current-page-label').textContent = TAB_TITLES[tabName] || tabName;
+
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
           ? 'nav-btn active w-full px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 bg-cyan-400/15 text-cyan-300 border border-cyan-400/40 shadow-[0_0_12px_rgba(0,216,255,0.14)]'
           : 'nav-btn w-full px-4 py-2.5 rounded-xl text-sm font-medium tracking-wide transition-all flex items-center gap-3 text-slate-400 hover:text-cyan-200 hover:bg-slate-800/60 border border-transparent';
       });
+      if (tabName === 'summary') syncYouTubeEmbed();
       closeDrawer();
     }
 
@@ -973,33 +1045,15 @@
     }
 
     // =========================================================================
-    // YOUTUBE EMBED SYNC (ONLY FOR YOUTUBE SOURCES)
-    // =========================================================================
-    function syncYouTubeEmbed() {
-      const wrap = document.getElementById('youtube-embed-wrap');
-      const frame = document.getElementById('youtube-embed-frame');
-      const isYouTubeSource = state.sourceType === 'TRANSCRIPT' || state.sourceType === 'VIDEO STREAM';
-      const videoId = isYouTubeSource ? (state.youtubeId || extractYouTubeVideoId(state.sourceUrl || '')) : null;
-
-      if (!videoId) {
-        frame.removeAttribute('src');
-        wrap.classList.add('hidden');
-        return;
-      }
-
-      const nextSrc = `https://www.youtube-nocookie.com/embed/${videoId}`;
-      if (frame.getAttribute('src') !== nextSrc) frame.setAttribute('src', nextSrc);
-      wrap.classList.remove('hidden');
-    }
-
-    // =========================================================================
-    // SEQUENTIAL CORS PROXY FALLBACK + YOUTUBE TRANSCRIPT EXTRACTION
+    // DETERMINISTIC YOUTUBE & WEB EXTRACTION (MULTI-STAGE, ZERO HALLUCINATION)
     // =========================================================================
     function extractYouTubeVideoId(url) {
       try {
         const parsed = new URL(url.trim());
         const host = parsed.hostname.replace(/^www\./, '');
-        if (host === 'youtu.be') return parsed.pathname.slice(1).split('/')[0];
+        if (host === 'youtu.be') {
+          return parsed.pathname.slice(1).split('/')[0];
+        }
         if (host.endsWith('youtube.com')) {
           if (parsed.pathname === '/watch') return parsed.searchParams.get('v');
           if (parsed.pathname.startsWith('/shorts/')) return parsed.pathname.split('/')[2];
@@ -1016,57 +1070,54 @@
       const encoded = encodeURIComponent(targetUrl);
       const isPost = options.method === 'POST';
 
-      const candidates = isPost
-        ? [
-            async () => {
-              const r = await fetch(`https://corsproxy.io/?${encoded}`, {
-                method: 'POST',
-                headers: options.headers || { 'Content-Type': 'application/json' },
-                body: options.body
-              });
-              if (!r.ok) throw new Error(`corsproxy POST ${r.status}`);
-              return await r.text();
-            },
-            async () => {
-              const r = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encoded}`, {
-                method: 'POST',
-                headers: options.headers || { 'Content-Type': 'application/json' },
-                body: options.body
-              });
-              if (!r.ok) throw new Error(`codetabs POST ${r.status}`);
-              return await r.text();
+      if (isPost) {
+        const postProxies = [
+          `https://corsproxy.io/?${encoded}`,
+          `https://api.codetabs.com/v1/proxy?quest=${encoded}`
+        ];
+        for (const p of postProxies) {
+          try {
+            const res = await fetch(p, {
+              method: 'POST',
+              headers: options.headers || { 'Content-Type': 'application/json' },
+              body: options.body
+            });
+            if (res.ok) {
+              const txt = await res.text();
+              if (txt && txt.length > 20) return txt;
             }
-          ]
-        : [
-            async () => {
-              const r = await fetch(`https://corsproxy.io/?${encoded}`);
-              if (!r.ok) throw new Error(`corsproxy ${r.status}`);
-              return await r.text();
-            },
-            async () => {
-              const r = await fetch(`https://api.allorigins.win/get?url=${encoded}`);
-              if (!r.ok) throw new Error(`allorigins ${r.status}`);
-              const d = await r.json();
-              if (!d?.contents) throw new Error('allorigins empty');
-              return d.contents;
-            },
-            async () => {
-              const r = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encoded}`);
-              if (!r.ok) throw new Error(`codetabs ${r.status}`);
-              return await r.text();
-            }
-          ];
+          } catch (_) {}
+        }
+        throw new Error('Proxy POST unavailable');
+      }
 
-      let lastErr = null;
-      for (const fn of candidates) {
+      const proxies = [
+        async () => {
+          const r = await fetch(`https://corsproxy.io/?${encoded}`);
+          if (!r.ok) throw new Error('corsproxy failed');
+          return await r.text();
+        },
+        async () => {
+          const r = await fetch(`https://api.allorigins.win/get?url=${encoded}`);
+          if (!r.ok) throw new Error('allorigins failed');
+          const d = await r.json();
+          if (!d || !d.contents) throw new Error('empty contents');
+          return d.contents;
+        },
+        async () => {
+          const r = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encoded}`);
+          if (!r.ok) throw new Error('codetabs failed');
+          return await r.text();
+        }
+      ];
+
+      for (const fn of proxies) {
         try {
           const txt = await fn();
-          if (txt && txt.length > 20) return txt;
-        } catch (err) {
-          lastErr = err;
-        }
+          if (txt && txt.length > 30) return txt;
+        } catch (_) {}
       }
-      throw lastErr || new Error('Unable to reach URL via CORS proxies.');
+      throw new Error('Unable to reach URL via CORS proxies.');
     }
 
     function decodeHtmlEntities(str) {
@@ -1077,7 +1128,9 @@
 
     function formatTimestamp(sec) {
       const total = Math.max(0, Math.floor(Number(sec) || 0));
-      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
     function extractBalancedJsonObject(source, marker) {
@@ -1085,7 +1138,11 @@
       if (idx === -1) return null;
       const start = source.indexOf('{', idx + marker.length);
       if (start === -1) return null;
-      let depth = 0, inString = false, escape = false;
+
+      let depth = 0;
+      let inString = false;
+      let escape = false;
+
       for (let i = start; i < source.length; i++) {
         const ch = source[i];
         if (escape) { escape = false; continue; }
@@ -1109,7 +1166,11 @@
       if (idx === -1) return null;
       const start = source.indexOf('[', idx + marker.length);
       if (start === -1) return null;
-      let depth = 0, inString = false, escape = false;
+
+      let depth = 0;
+      let inString = false;
+      let escape = false;
+
       for (let i = start; i < source.length; i++) {
         const ch = source[i];
         if (escape) { escape = false; continue; }
@@ -1132,9 +1193,9 @@
       if (!Array.isArray(tracks) || !tracks.length) return null;
       return (
         tracks.find(t => t.languageCode === 'en' && t.kind !== 'asr') ||
-        tracks.find(t => t.languageCode?.startsWith('en') && t.kind !== 'asr') ||
+        tracks.find(t => t.languageCode && t.languageCode.startsWith('en') && t.kind !== 'asr') ||
         tracks.find(t => t.languageCode === 'en') ||
-        tracks.find(t => t.languageCode?.startsWith('en')) ||
+        tracks.find(t => t.languageCode && t.languageCode.startsWith('en')) ||
         tracks.find(t => t.kind !== 'asr') ||
         tracks[0]
       );
@@ -1143,43 +1204,54 @@
     function parseTimedTextPayload(rawPayload) {
       const trimmed = (rawPayload || '').trim();
       if (!trimmed) return [];
+
       if (trimmed.startsWith('{')) {
         try {
           const data = JSON.parse(trimmed);
+          const events = data.events || [];
           const lines = [];
-          for (const ev of (data.events || [])) {
+          for (const ev of events) {
             if (!ev.segs) continue;
             const text = ev.segs.map(s => s.utf8 || '').join('').replace(/\s+/g, ' ').trim();
-            if (text && text !== '\n') lines.push(`[${formatTimestamp((ev.tStartMs || 0) / 1000)}] ${text}`);
+            if (text && text !== '\n') {
+              const sec = (ev.tStartMs || 0) / 1000;
+              lines.push(`[${formatTimestamp(sec)}] ${text}`);
+            }
           }
           if (lines.length) return lines;
         } catch (_) {}
       }
+
       const xmlDoc = new DOMParser().parseFromString(trimmed, 'text/xml');
       const textNodes = Array.from(xmlDoc.getElementsByTagName('text'));
       if (textNodes.length) {
         return textNodes.map(node => {
+          const start = node.getAttribute('start') || '0';
           const clean = decodeHtmlEntities(node.textContent || '').replace(/\s+/g, ' ').trim();
-          return clean ? `[${formatTimestamp(node.getAttribute('start') || '0')}] ${clean}` : '';
+          return clean ? `[${formatTimestamp(start)}] ${clean}` : '';
         }).filter(Boolean);
       }
+
       const pNodes = Array.from(xmlDoc.getElementsByTagName('p'));
       if (pNodes.length) {
         return pNodes.map(node => {
+          const tMs = Number(node.getAttribute('t') || '0');
           const clean = decodeHtmlEntities(node.textContent || '').replace(/\s+/g, ' ').trim();
-          return clean ? `[${formatTimestamp(Number(node.getAttribute('t') || '0') / 1000)}] ${clean}` : '';
+          return clean ? `[${formatTimestamp(tMs / 1000)}] ${clean}` : '';
         }).filter(Boolean);
       }
+
       return [];
     }
 
     async function fetchCaptionLinesFromTrack(track) {
-      if (!track?.baseUrl) return [];
+      if (!track || !track.baseUrl) return [];
       const base = track.baseUrl.replace(/\\u0026/g, '&');
       const candidates = [
         base.includes('fmt=') ? base : `${base}&fmt=json3`,
         base.replace(/&fmt=[^&]+/g, '')
       ];
+
       for (const url of candidates) {
         try {
           const raw = await fetchTextViaProxies(url);
@@ -1199,60 +1271,102 @@
       try {
         watchHtml = await fetchTextViaProxies(watchUrl);
         const titleMatch = watchHtml.match(/<title>(.*?)<\/title>/i);
-        if (titleMatch) videoTitle = decodeHtmlEntities(titleMatch[1].replace(/\s*-\s*YouTube\s*$/i, '').trim()) || videoTitle;
+        if (titleMatch) {
+          videoTitle = decodeHtmlEntities(titleMatch[1].replace(/\s*-\s*YouTube\s*$/i, '').trim()) || videoTitle;
+        }
+
         const playerResp = extractBalancedJsonObject(watchHtml, 'ytInitialPlayerResponse =') ||
                            extractBalancedJsonObject(watchHtml, 'ytInitialPlayerResponse=');
-        if (playerResp?.videoDetails?.title) videoTitle = playerResp.videoDetails.title;
+        if (playerResp?.videoDetails?.title) {
+          videoTitle = playerResp.videoDetails.title;
+        }
         tracks = playerResp?.captions?.playerCaptionsTracklistRenderer?.captionTracks || null;
-        if (!tracks?.length) tracks = extractBalancedJsonArray(watchHtml, '"captionTracks":');
+
+        if (!tracks || !tracks.length) {
+          tracks = extractBalancedJsonArray(watchHtml, '"captionTracks":');
+        }
       } catch (_) {}
 
-      if (!tracks?.length) {
+      if (!tracks || !tracks.length) {
         const keyMatch = watchHtml.match(/"INNERTUBE_API_KEY":"([^"]+)"/);
         const apiKey = keyMatch ? keyMatch[1] : null;
         if (apiKey) {
-          const clients = [
+          const clientConfigs = [
             { clientName: 'ANDROID', clientVersion: '19.09.37', androidSdkVersion: 30 },
             { clientName: 'IOS', clientVersion: '19.09.3', deviceModel: 'iPhone14,3' }
           ];
-          for (const cfg of clients) {
+
+          for (const cfg of clientConfigs) {
             try {
-              const rawJson = await fetchTextViaProxies(`https://www.youtube.com/youtubei/v1/player?key=${apiKey}&prettyPrint=false`, {
+              const innertubeUrl = `https://www.youtube.com/youtubei/v1/player?key=${apiKey}&prettyPrint=false`;
+              const rawJson = await fetchTextViaProxies(innertubeUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  context: { client: { hl: 'en', gl: 'US', ...cfg } },
+                  context: {
+                    client: {
+                      hl: 'en',
+                      gl: 'US',
+                      clientName: cfg.clientName,
+                      clientVersion: cfg.clientVersion,
+                      ...(cfg.androidSdkVersion ? { androidSdkVersion: cfg.androidSdkVersion } : {}),
+                      ...(cfg.deviceModel ? { deviceModel: cfg.deviceModel } : {})
+                    }
+                  },
                   videoId
                 })
               });
+
               const data = JSON.parse(rawJson);
-              if (data?.videoDetails?.title) videoTitle = data.videoDetails.title;
+              if (data?.videoDetails?.title) {
+                videoTitle = data.videoDetails.title;
+              }
               const apiTracks = data?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
-              if (Array.isArray(apiTracks) && apiTracks.length) { tracks = apiTracks; break; }
+              if (Array.isArray(apiTracks) && apiTracks.length) {
+                tracks = apiTracks;
+                break;
+              }
             } catch (_) {}
           }
         }
       }
 
       if (Array.isArray(tracks) && tracks.length) {
-        const lines = await fetchCaptionLinesFromTrack(pickBestCaptionTrack(tracks));
-        if (lines.length) return { mode: 'transcript', title: videoTitle, text: lines.join('\n') };
+        const chosen = pickBestCaptionTrack(tracks);
+        const lines = await fetchCaptionLinesFromTrack(chosen);
+        if (lines.length) {
+          return {
+            mode: 'transcript',
+            title: videoTitle,
+            text: lines.join('\n')
+          };
+        }
       }
 
-      throw new Error('Captions could not be pulled automatically for this video. Paste the transcript into the text box below for an instant summary.');
+      return {
+        mode: 'video_uri',
+        title: videoTitle,
+        videoUri: `https://www.youtube.com/watch?v=${videoId}`,
+        text: ''
+      };
     }
 
     async function fetchArticleText(url) {
       const html = await fetchTextViaProxies(url);
       const doc = new DOMParser().parseFromString(html, 'text/html');
       const title = (doc.querySelector('title')?.textContent || url).trim();
+
       doc.querySelectorAll('script, style, nav, footer, header, aside, iframe, noscript, svg, form').forEach(el => el.remove());
+
       const mainEl = doc.querySelector('article, main, [role="main"], .post-content, .article-content, .entry-content') || doc.body;
       const blocks = Array.from(mainEl.querySelectorAll('h1, h2, h3, p, li'))
         .map(el => el.textContent.replace(/\s+/g, ' ').trim())
         .filter(t => t.length > 25);
+
       const extracted = blocks.join('\n\n');
-      if (extracted.length < 120) throw new Error('Could not extract readable text from that URL.');
+      if (extracted.length < 120) {
+        throw new Error('Could not extract readable text from that URL.');
+      }
       return { title, text: extracted };
     }
 
@@ -1263,7 +1377,8 @@
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
         const content = await page.getTextContent();
-        fullText += `\n--- Page ${i} ---\n${content.items.map(item => item.str).join(' ')}\n`;
+        const pageStr = content.items.map(item => item.str).join(' ');
+        fullText += `\n--- Page ${i} ---\n${pageStr}\n`;
       }
       return fullText.trim();
     }
@@ -1272,19 +1387,12 @@
       const urlVal = document.getElementById('url-input').value.trim();
       const textVal = document.getElementById('text-input').value.trim();
 
-      if (textVal) {
+      if (textVal && !urlVal) {
         state.sourceText = textVal;
-        const ytId = urlVal ? extractYouTubeVideoId(urlVal) : null;
-        if (ytId) {
-          state.sourceUrl = urlVal;
-          state.youtubeId = ytId;
-          state.sourceType = 'TRANSCRIPT';
-        } else {
-          state.sourceUrl = urlVal || '';
-          state.youtubeId = '';
-          if (!state.sourceType) state.sourceType = 'TEXT';
-        }
-        if (!state.sourceTitle) state.sourceTitle = ytId ? `YouTube Video (${ytId})` : 'Pasted Text';
+        state.videoId = '';
+        state.videoUri = '';
+        if (!state.sourceTitle) state.sourceTitle = 'Pasted Text';
+        state.sourceType = 'TEXT';
         updateLoadedPill();
         return true;
       }
@@ -1292,23 +1400,29 @@
       if (urlVal) {
         const ytId = extractYouTubeVideoId(urlVal);
         if (ytId) {
-          showBanner('Fetching YouTube transcript');
+          state.videoId = ytId;
+          showBanner('Calibrating YouTube stream');
           const yt = await fetchYouTubeTranscriptMultiStage(ytId);
           state.sourceTitle = yt.title;
-          state.sourceText = yt.text;
-          state.sourceUrl = urlVal;
-          state.youtubeId = ytId;
-          state.sourceType = 'TRANSCRIPT';
-          document.getElementById('text-input').value = yt.text;
+          if (yt.mode === 'transcript') {
+            state.sourceText = yt.text;
+            state.videoUri = '';
+            state.sourceType = 'TRANSCRIPT';
+            document.getElementById('text-input').value = yt.text;
+          } else {
+            state.sourceText = '';
+            state.videoUri = yt.videoUri;
+            state.sourceType = 'VIDEO STREAM';
+          }
           updateLoadedPill();
           return true;
         } else {
+          state.videoId = '';
           showBanner('Extracting article');
           const art = await fetchArticleText(urlVal);
           state.sourceTitle = art.title;
           state.sourceText = art.text;
-          state.sourceUrl = urlVal;
-          state.youtubeId = '';
+          state.videoUri = '';
           state.sourceType = 'ARTICLE';
           document.getElementById('text-input').value = art.text;
           updateLoadedPill();
@@ -1316,49 +1430,76 @@
         }
       }
 
-      if (state.sourceText) return true;
+      if (state.sourceText || state.videoUri) return true;
       throw new Error('Provide a YouTube link, article URL, text, or file first.');
     }
 
     function updateLoadedPill() {
       const pill = document.getElementById('loaded-source-pill');
       const nameEl = document.getElementById('loaded-source-name');
-      if (state.sourceText) {
+      if (state.sourceText || state.videoUri) {
         pill.classList.remove('hidden');
         pill.classList.add('flex');
-        nameEl.textContent = `${state.sourceType}: ${(state.sourceTitle || 'SOURCE').slice(0, 36)}`;
+        const shortTitle = (state.sourceTitle || 'SOURCE').slice(0, 36);
+        nameEl.textContent = `${state.sourceType}: ${shortTitle}`;
       }
     }
 
     // =========================================================================
-    // GEMINI API CLIENT (STANDARD NON-RACED, RELIABLE)
+    // GEMINI API CLIENT (USES SAVED LOCALSTORAGE API KEY)
     // =========================================================================
     function extractJsonPayload(rawText) {
       const trimmed = (rawText || '').trim();
-      if (trimmed.startsWith('{') || trimmed.startsWith('[')) return JSON.parse(trimmed);
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        return JSON.parse(trimmed);
+      }
       const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-      if (fenced?.[1]) return JSON.parse(fenced[1].trim());
+      if (fenced && fenced[1]) {
+        return JSON.parse(fenced[1].trim());
+      }
       const firstBrace = trimmed.indexOf('{');
       const lastBrace = trimmed.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace > firstBrace) return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
+      }
       throw new Error('Model returned non-JSON output.');
     }
 
-    async function callGeminiWithFallback({ systemInstruction, userPrompt, jsonMode = false }) {
+    async function callGeminiWithFallback({ systemInstruction, userPrompt, videoUri = '', jsonMode = false }) {
       const key = await getApiKey();
+      const candidates = await buildModelCandidates(key);
       let lastError = null;
 
-      for (const candidate of PREFERRED_MODELS) {
+      for (const candidate of candidates) {
         const endpoint = `https://generativelanguage.googleapis.com/${candidate.version}/models/${candidate.model}:generateContent?key=${encodeURIComponent(key)}`;
+
+        const parts = [];
+        if (videoUri) {
+          parts.push({
+            fileData: {
+              mimeType: 'video/*',
+              fileUri: videoUri
+            }
+          });
+        }
+        parts.push({ text: userPrompt });
+
         const payload = {
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          contents: [{ role: 'user', parts }],
           generationConfig: {
-            maxOutputTokens: 8192,
-            temperature: 0.2
+            maxOutputTokens: 8192
           }
         };
-        if (jsonMode) payload.generationConfig.responseMimeType = 'application/json';
-        if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+
+        if (systemInstruction) {
+          payload.systemInstruction = {
+            parts: [{ text: systemInstruction }]
+          };
+        }
+
+        if (jsonMode) {
+          payload.generationConfig.responseMimeType = 'application/json';
+        }
 
         try {
           const response = await fetch(endpoint, {
@@ -1368,16 +1509,30 @@
           });
 
           const data = await response.json();
+
           if (!response.ok) {
             const errMsg = data?.error?.message || `HTTP ${response.status}`;
-            if (response.status === 400 && errMsg.toLowerCase().includes('api key')) saveApiKey('');
+            if (response.status === 400 && errMsg.toLowerCase().includes('api key')) {
+              saveApiKey('');
+            }
             lastError = new Error(errMsg);
             continue;
           }
 
-          const outputText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
-          if (!outputText) { lastError = new Error('Empty model response.'); continue; }
-          if (jsonMode) extractJsonPayload(outputText);
+          const outputText = data?.candidates?.[0]?.content?.parts
+            ?.map(p => p.text || '')
+            .join('')
+            .trim();
+
+          if (!outputText) {
+            lastError = new Error('Empty model response.');
+            continue;
+          }
+
+          if (jsonMode) {
+            extractJsonPayload(outputText);
+          }
+
           return outputText;
         } catch (err) {
           lastError = err;
@@ -1388,38 +1543,51 @@
     }
 
     // =========================================================================
-    // SUMMARY ENGINE
+    // SUMMARY ENGINE (JOCK, NERD, PROFESSOR)
     // =========================================================================
     function getDepthPrompt(depth) {
       if (depth === 'jock') {
-        return `MODE: JOCK (Short & Punchy).\n- Give a 2-sentence bottom-line hook followed by 4 to 6 ultra-concise bullet points.\n- Under 180 words total.`;
+        return `MODE: JOCK (Short & Punchy).
+- Give a 2-sentence bottom-line hook followed by 4 to 6 ultra-concise bullet points.
+- Under 180 words total.`;
       }
       if (depth === 'professor') {
-        return `MODE: PROFESSOR (Exhaustive & Academic).\n- Deliver a thorough breakdown with headings:\n  1. Executive Thesis\n  2. Core Arguments & Evidence (with timestamps [MM:SS] or quotes)\n  3. Underlying Mechanisms & Nuances\n  4. Limitations or Counterpoints\n  5. Key Terms`;
+        return `MODE: PROFESSOR (Exhaustive & Academic).
+- Deliver a thorough breakdown with headings:
+  1. Executive Thesis
+  2. Core Arguments & Evidence (with timestamps [MM:SS] or quotes)
+  3. Underlying Mechanisms & Nuances
+  4. Limitations or Counterpoints
+  5. Key Terms`;
       }
-      return `MODE: NERD (Medium & Structured).\n- Deliver a clear synthesis with:\n  1. Core Takeaway\n  2. Key Concepts & Takeaways\n  3. Practical Implications or Examples`;
+      return `MODE: NERD (Medium & Structured).
+- Deliver a clear synthesis with:
+  1. Core Takeaway
+  2. Key Concepts & Takeaways
+  3. Practical Implications or Examples`;
     }
 
-    async function generateSummary() {
+    async function generateSummary(forceRefresh = false) {
       try {
         stopSpeaking();
         await ensureSourceLoaded();
         switchTab('summary');
 
         const outEl = document.getElementById('summary-output');
-        const metaEl = document.getElementById('summary-meta');
-        metaEl.classList.remove('hidden');
-        metaEl.innerHTML = `<span class="px-2.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">${state.depth.toUpperCase()}</span><span>${escapeHtml(state.sourceTitle || 'UNTITLED')}</span>`;
-        syncYouTubeEmbed();
-        outEl.innerHTML = `<div class="py-12 text-center space-y-3"><div class="w-8 h-8 mx-auto rounded-full border-2 border-cyan-400/25 border-t-cyan-400 animate-spin"></div><p class="text-xs font-mono tracking-[0.22em] text-cyan-300 uppercase">Summarizing (${state.depth})</p></div>`;
-        showBanner(`Summarizing (${state.depth})`);
+        outEl.innerHTML = `<div class="py-16 text-center space-y-4"><div class="w-10 h-10 mx-auto rounded-full border-2 border-cyan-400/25 border-t-cyan-400 animate-spin"></div><p class="text-xs font-mono tracking-[0.22em] text-cyan-300 uppercase">Calibrating ${state.depth}</p></div>`;
+        showBanner(`Synthesizing (${state.depth})`);
 
-        const systemInstruction = `You are SUMMA-3000, a zero-hallucination synthesis engine. Rely strictly on the provided source. Never fabricate facts or external claims not in the source. If a detail is not in the source, say "Not stated in source." Preserve [MM:SS] timestamps when present.`;
-        const sourceBlock = `<SOURCE_DOCUMENT title="${state.sourceTitle}">\n${state.sourceText.slice(0, 120000)}\n</SOURCE_DOCUMENT>`;
+        const systemInstruction = `You are SUMMA-3000, a zero-hallucination synthesis engine.
+Rely strictly on the provided source. Never fabricate facts or external claims not in the source. Preserve [MM:SS] timestamps when present.`;
+
+        const sourceBlock = state.sourceText
+          ? `<SOURCE_DOCUMENT title="${state.sourceTitle}">\n${state.sourceText.slice(0, 120000)}\n</SOURCE_DOCUMENT>`
+          : `Analyze the attached video ("${state.sourceTitle}") strictly based on its spoken and visual content.`;
 
         const result = await callGeminiWithFallback({
           systemInstruction,
-          userPrompt: `${getDepthPrompt(state.depth)}\n\n${sourceBlock}`
+          userPrompt: `${getDepthPrompt(state.depth)}\n\n${sourceBlock}`,
+          videoUri: state.videoUri
         });
 
         state.summaries[state.depth] = result;
@@ -1428,8 +1596,7 @@
           title: state.sourceTitle || 'Untitled Source',
           depth: state.depth,
           sourceType: state.sourceType,
-          sourceUrl: state.sourceUrl,
-          youtubeId: state.youtubeId,
+          videoId: state.videoId,
           markdown: result
         });
         hideBanner();
@@ -1439,6 +1606,7 @@
     }
 
     function renderSummaryOutput(markdown) {
+      syncYouTubeEmbed();
       const outEl = document.getElementById('summary-output');
       const metaEl = document.getElementById('summary-meta');
       metaEl.classList.remove('hidden');
@@ -1446,7 +1614,6 @@
         <span class="px-2.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/30">${state.depth.toUpperCase()}</span>
         <span>${escapeHtml(state.sourceTitle || 'UNTITLED')}</span>
       `;
-      syncYouTubeEmbed();
       outEl.innerHTML = marked.parse(markdown);
     }
 
@@ -1463,10 +1630,20 @@
 
     async function conveneCouncil() {
       const promptInput = document.getElementById('council-prompt').value.trim();
-      if (!promptInput) { showBanner('Enter a prompt for the AI Council.', 'error'); return; }
+      if (!promptInput) {
+        showBanner('Enter a prompt for the AI Council.', 'error');
+        return;
+      }
+
       stopSpeaking();
       const useSource = document.getElementById('council-use-source').checked;
-      const contextBlock = (useSource && state.sourceText) ? `\n\nSOURCE ("${state.sourceTitle}"):\n${state.sourceText.slice(0, 60000)}` : '';
+      let contextBlock = '';
+      if (useSource && (state.sourceText || state.videoUri)) {
+        contextBlock = state.sourceText
+          ? `\n\nSOURCE ("${state.sourceTitle}"):\n${state.sourceText.slice(0, 60000)}`
+          : `\n\nVIDEO: "${state.sourceTitle}" (attached).`;
+      }
+
       const grid = document.getElementById('council-members-grid');
       const consensusBox = document.getElementById('council-consensus-box');
       consensusBox.classList.add('hidden');
@@ -1474,20 +1651,42 @@
 
       try {
         showBanner('Running Council Debate');
+
         const round1System = `Simulate a 5-member AI Council. Respond ONLY in valid JSON:
-{ "realistic": "string", "optimistic": "string", "negative": "string", "analyst": "string", "consumer": "string" }
+{
+  "realistic": "string",
+  "optimistic": "string",
+  "negative": "string",
+  "analyst": "string",
+  "consumer": "string"
+}
+- realistic: Thinks about the average, middle-ground baseline and tradeoffs.
+- optimistic: Best possible outcome, constructive growth, and upside.
+- negative: Worst possible outcome, risks, and hard realities to endure.
+- analyst: Grounded strictly in research, data, or source evidence. Never hallucinates; explicitly flags unknowns.
+- consumer: How people experience it, how brands/systems frame it, and how someone can benefit from it.
 Keep each to 3-5 sentences.`;
 
         const r1Raw = await callGeminiWithFallback({
           systemInstruction: round1System,
           userPrompt: `PROMPT: "${promptInput}"${contextBlock}`,
+          videoUri: useSource ? state.videoUri : '',
           jsonMode: true
         });
         const r1 = extractJsonPayload(r1Raw);
 
         const round2System = `Continue the 5-member AI Council debate after Round 1. Respond ONLY in valid JSON:
-{ "rebuttals": { "realistic": "string", "optimistic": "string", "negative": "string", "analyst": "string", "consumer": "string" }, "consensus": "string" }
-Each rebuttal (2-3 sentences) challenges or refines another named member's point.`;
+{
+  "rebuttals": {
+    "realistic": "string",
+    "optimistic": "string",
+    "negative": "string",
+    "analyst": "string",
+    "consumer": "string"
+  },
+  "consensus": "string"
+}
+Each rebuttal (2-3 sentences) directly challenges or refines another named member's point. "consensus" synthesizes one clear, grounded final conclusion.`;
 
         const r2Raw = await callGeminiWithFallback({
           systemInstruction: round2System,
@@ -1519,9 +1718,16 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
                 </div>
                 <div class="text-sm text-slate-200 leading-relaxed">${opening}</div>
               </div>
-              ${rebuttal ? `<div class="pt-3 border-t border-slate-700/60 text-xs text-slate-300 leading-relaxed"><span class="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-400 block mb-1">Rebuttal</span>${rebuttal}</div>` : ''}
-            </div>`;
+              ${rebuttal ? `
+                <div class="pt-3 border-t border-slate-700/60 text-xs text-slate-300 leading-relaxed">
+                  <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-400 block mb-1">Rebuttal</span>
+                  ${rebuttal}
+                </div>
+              ` : ''}
+            </div>
+          `;
         }).join('');
+
         hideBanner();
       } catch (err) {
         showBanner(err.message, 'error');
@@ -1536,15 +1742,38 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
         await ensureSourceLoaded();
         switchTab('mindmap');
         showBanner('Mapping concepts');
+
         const systemInstruction = `Build a hierarchical mind map grounded strictly in the provided source. Respond ONLY in valid JSON:
-{ "id": "root", "label": "Core Topic", "detail": "Brief explanation", "quote": "Supporting detail", "children": [ { "id": "b1", "label": "Branch", "detail": "Explanation", "quote": "Detail", "children": [ { "id": "b1_1", "label": "Leaf", "detail": "Fact", "quote": "Detail" } ] } ] }
-4-6 branches, 2-4 sub-nodes each.`;
+{
+  "id": "root",
+  "label": "Core Topic",
+  "detail": "Brief explanation from source",
+  "quote": "Supporting detail or timestamp",
+  "children": [
+    {
+      "id": "b1",
+      "label": "Branch",
+      "detail": "Explanation from source",
+      "quote": "Supporting detail",
+      "children": [
+        { "id": "b1_1", "label": "Leaf", "detail": "Fact from source", "quote": "Supporting detail" }
+      ]
+    }
+  ]
+}
+4-6 branches, 2-4 sub-nodes each. No external fabrication.`;
+
+        const sourceBlock = state.sourceText
+          ? `<SOURCE_DOCUMENT title="${state.sourceTitle}">\n${state.sourceText.slice(0, 90000)}\n</SOURCE_DOCUMENT>`
+          : `Extract concepts from the attached video ("${state.sourceTitle}").`;
 
         const rawJson = await callGeminiWithFallback({
           systemInstruction,
-          userPrompt: `<SOURCE_DOCUMENT title="${state.sourceTitle}">\n${state.sourceText.slice(0, 90000)}\n</SOURCE_DOCUMENT>`,
+          userPrompt: sourceBlock,
+          videoUri: state.videoUri,
           jsonMode: true
         });
+
         state.mindMapData = extractJsonPayload(rawJson);
         state.mapTransform = { x: 90, y: 260, scale: 0.95 };
         renderMindMap();
@@ -1557,21 +1786,29 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
     function renderMindMap() {
       const data = state.mindMapData;
       if (!data) return;
+
       document.getElementById('mindmap-empty').classList.add('hidden');
       const stage = document.getElementById('mindmap-stage');
       stage.innerHTML = '';
-      const nodes = [], links = [];
+
+      const nodes = [];
+      const links = [];
       let leafCounter = 0;
+      const levelXGap = 250;
+      const leafYGap = 68;
 
       function layoutNode(node, depth = 0, parent = null) {
         const children = Array.isArray(node.children) ? node.children : [];
         let y;
-        if (!children.length) { y = leafCounter * 68; leafCounter++; }
-        else {
+        if (children.length === 0) {
+          y = leafCounter * leafYGap;
+          leafCounter++;
+        } else {
           const childYs = children.map(ch => layoutNode(ch, depth + 1, node));
           y = (Math.min(...childYs) + Math.max(...childYs)) / 2;
         }
-        const laidOut = { ...node, x: depth * 250, y, depth };
+        const x = depth * levelXGap;
+        const laidOut = { ...node, x, y, depth };
         nodes.push(laidOut);
         if (parent) links.push({ source: parent, target: laidOut });
         return y;
@@ -1596,16 +1833,34 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
         g.style.cursor = 'pointer';
+
         const width = Math.max(130, Math.min(210, (node.label || '').length * 8 + 28));
+        const height = 38;
+
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('x', -14); rect.setAttribute('y', -19);
-        rect.setAttribute('width', width); rect.setAttribute('height', 38); rect.setAttribute('rx', '9');
-        rect.setAttribute('fill', node.depth === 0 ? '#10212E' : (node.depth === 1 ? '#131C27' : '#10151C'));
-        rect.setAttribute('stroke', node.depth === 0 ? '#00D8FF' : (node.depth === 1 ? 'rgba(0, 216, 255, 0.6)' : 'rgba(125, 146, 166, 0.35)'));
-        rect.setAttribute('stroke-width', node.depth === 0 ? '2' : (node.depth === 1 ? '1.4' : '1.1'));
+        rect.setAttribute('x', -14);
+        rect.setAttribute('y', -height / 2);
+        rect.setAttribute('width', width);
+        rect.setAttribute('height', height);
+        rect.setAttribute('rx', '9');
+
+        if (node.depth === 0) {
+          rect.setAttribute('fill', '#10212E');
+          rect.setAttribute('stroke', '#00D8FF');
+          rect.setAttribute('stroke-width', '2');
+        } else if (node.depth === 1) {
+          rect.setAttribute('fill', '#131C27');
+          rect.setAttribute('stroke', 'rgba(0, 216, 255, 0.6)');
+          rect.setAttribute('stroke-width', '1.4');
+        } else {
+          rect.setAttribute('fill', '#10151C');
+          rect.setAttribute('stroke', 'rgba(125, 146, 166, 0.35)');
+          rect.setAttribute('stroke-width', '1.1');
+        }
 
         const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        text.setAttribute('x', 0); text.setAttribute('y', 4);
+        text.setAttribute('x', 0);
+        text.setAttribute('y', 4);
         text.setAttribute('fill', node.depth === 0 ? '#67F0FF' : '#E6F1F8');
         text.setAttribute('font-size', node.depth === 0 ? '12.5' : '11.5');
         text.setAttribute('font-weight', node.depth <= 1 ? '600' : '400');
@@ -1613,43 +1868,56 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
         const labelStr = node.label || 'Node';
         text.textContent = labelStr.length > 26 ? labelStr.slice(0, 24) + '…' : labelStr;
 
-        g.appendChild(rect); g.appendChild(text);
+        g.appendChild(rect);
+        g.appendChild(text);
+
         g.addEventListener('click', (e) => {
           e.stopPropagation();
-          document.getElementById('node-inspector').classList.remove('hidden');
+          const insp = document.getElementById('node-inspector');
+          insp.classList.remove('hidden');
           document.getElementById('inspector-title').textContent = labelStr;
           document.getElementById('inspector-detail').textContent = node.detail || '';
           document.getElementById('inspector-quote').textContent = node.quote ? `"${node.quote}"` : '';
         });
+
         stage.appendChild(g);
       });
+
       applyMapTransform();
     }
 
     function applyMapTransform() {
+      const stage = document.getElementById('mindmap-stage');
       const { x, y, scale } = state.mapTransform;
-      document.getElementById('mindmap-stage').setAttribute('transform', `translate(${x}, ${y}) scale(${scale})`);
+      stage.setAttribute('transform', `translate(${x}, ${y}) scale(${scale})`);
     }
 
     (function initMindMapControls() {
       const viewport = document.getElementById('mindmap-viewport');
-      let isDragging = false, startX = 0, startY = 0;
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+
       viewport.addEventListener('pointerdown', (e) => {
         if (e.target.closest('#node-inspector')) return;
         isDragging = true;
         startX = e.clientX - state.mapTransform.x;
         startY = e.clientY - state.mapTransform.y;
       });
+
       window.addEventListener('pointermove', (e) => {
         if (!isDragging) return;
         state.mapTransform.x = e.clientX - startX;
         state.mapTransform.y = e.clientY - startY;
         applyMapTransform();
       });
+
       window.addEventListener('pointerup', () => { isDragging = false; });
+
       viewport.addEventListener('wheel', (e) => {
         e.preventDefault();
-        state.mapTransform.scale = Math.min(2.4, Math.max(0.35, state.mapTransform.scale * (e.deltaY < 0 ? 1.1 : 0.9)));
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.mapTransform.scale = Math.min(2.4, Math.max(0.35, state.mapTransform.scale * factor));
         applyMapTransform();
       }, { passive: false });
     })();
@@ -1657,14 +1925,28 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
     // =========================================================================
     // EVENT LISTENERS & INITIALIZATION
     // =========================================================================
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-    document.querySelectorAll('.depth-btn').forEach(btn => btn.addEventListener('click', () => setDepth(btn.dataset.depth)));
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.depth-btn').forEach(btn => {
+      btn.addEventListener('click', () => setDepth(btn.dataset.depth));
+    });
+
     document.querySelectorAll('.depth-btn-sync').forEach(btn => {
       btn.addEventListener('click', () => {
         setDepth(btn.dataset.depth);
-        if (state.summaries[state.depth]) renderSummaryOutput(state.summaries[state.depth]);
-        else if (state.sourceText) generateSummary();
+        if (state.summaries[state.depth]) {
+          renderSummaryOutput(state.summaries[state.depth]);
+        } else if (state.sourceText || state.videoUri) {
+          generateSummary(false);
+        }
       });
+    });
+
+    document.getElementById('url-input').addEventListener('input', (e) => {
+      state.videoId = extractYouTubeVideoId(e.target.value.trim()) || '';
+      syncYouTubeEmbed();
     });
 
     document.getElementById('file-input').addEventListener('change', async (e) => {
@@ -1673,15 +1955,20 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
       try {
         showBanner(`Reading ${file.name}`);
         const text = file.name.toLowerCase().endsWith('.pdf') ? await extractPdfText(file) : await file.text();
-        state.sourceText = text; state.sourceTitle = file.name; state.sourceType = 'FILE';
-        state.sourceUrl = ''; state.youtubeId = '';
+        state.sourceText = text;
+        state.sourceTitle = file.name;
+        state.sourceType = 'FILE';
+        state.videoId = '';
+        state.videoUri = '';
         document.getElementById('url-input').value = '';
         document.getElementById('text-input').value = text;
         document.getElementById('file-label').textContent = file.name.slice(0, 16);
         syncYouTubeEmbed();
         updateLoadedPill();
         hideBanner();
-      } catch (err) { showBanner(err.message, 'error'); }
+      } catch (err) {
+        showBanner(err.message, 'error');
+      }
     });
 
     document.getElementById('clear-input-btn').addEventListener('click', () => {
@@ -1689,19 +1976,28 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
       document.getElementById('url-input').value = '';
       document.getElementById('text-input').value = '';
       document.getElementById('file-label').textContent = 'Attach File';
-      state.sourceText = ''; state.sourceTitle = ''; state.sourceUrl = ''; state.youtubeId = '';
+      state.sourceText = '';
+      state.sourceTitle = '';
+      state.videoId = '';
+      state.videoUri = '';
       state.summaries = { jock: '', nerd: '', professor: '' };
       document.getElementById('loaded-source-pill').classList.add('hidden');
       syncYouTubeEmbed();
       hideBanner();
     });
 
-    document.getElementById('btn-run-summary').addEventListener('click', () => generateSummary());
-    document.getElementById('btn-regenerate-summary').addEventListener('click', () => generateSummary());
+    document.getElementById('btn-run-summary').addEventListener('click', () => generateSummary(false));
+    document.getElementById('btn-regenerate-summary').addEventListener('click', () => generateSummary(true));
     document.getElementById('btn-run-mindmap').addEventListener('click', () => generateMindMap());
     document.getElementById('btn-generate-map').addEventListener('click', () => generateMindMap());
-    document.getElementById('btn-tts-summary').addEventListener('click', () => toggleSpeech(state.summaries[state.depth], 'summary'));
-    document.getElementById('btn-tts-consensus').addEventListener('click', () => toggleSpeech(state.lastConsensus, 'consensus'));
+
+    document.getElementById('btn-tts-summary').addEventListener('click', () => {
+      toggleSpeech(state.summaries[state.depth], 'summary');
+    });
+
+    document.getElementById('btn-tts-consensus').addEventListener('click', () => {
+      toggleSpeech(state.lastConsensus, 'consensus');
+    });
 
     document.getElementById('btn-copy-summary').addEventListener('click', () => {
       const md = state.summaries[state.depth];
@@ -1713,23 +2009,36 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
     document.getElementById('btn-export-md').addEventListener('click', () => {
       const md = state.summaries[state.depth];
       if (!md) return;
+      const blob = new Blob([md], { type: 'text/markdown' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+      a.href = URL.createObjectURL(blob);
       a.download = `summa3000-${state.depth}.md`;
       a.click();
     });
 
     document.getElementById('btn-convene-council').addEventListener('click', conveneCouncil);
-    document.getElementById('council-prompt').addEventListener('keydown', (e) => { if (e.key === 'Enter') conveneCouncil(); });
-    document.getElementById('btn-reset-zoom').addEventListener('click', () => { state.mapTransform = { x: 90, y: 260, scale: 0.95 }; applyMapTransform(); });
-    document.getElementById('close-inspector').addEventListener('click', () => document.getElementById('node-inspector').classList.add('hidden'));
+    document.getElementById('council-prompt').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') conveneCouncil();
+    });
+
+    document.getElementById('btn-reset-zoom').addEventListener('click', () => {
+      state.mapTransform = { x: 90, y: 260, scale: 0.95 };
+      applyMapTransform();
+    });
+
+    document.getElementById('close-inspector').addEventListener('click', () => {
+      document.getElementById('node-inspector').classList.add('hidden');
+    });
 
     document.getElementById('btn-export-png').addEventListener('click', () => {
-      const svgStr = new XMLSerializer().serializeToString(document.getElementById('mindmap-svg'));
+      const svg = document.getElementById('mindmap-svg');
+      const svgStr = new XMLSerializer().serializeToString(svg);
       const canvas = document.createElement('canvas');
-      canvas.width = 1400; canvas.height = 900;
+      canvas.width = 1400;
+      canvas.height = 900;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#0E1216'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0E1216';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       const img = new Image();
       img.onload = () => {
         ctx.drawImage(img, 0, 0);
@@ -1741,6 +2050,7 @@ Each rebuttal (2-3 sentences) challenges or refines another named member's point
       img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
     });
 
+    // Hydrate saved state on load
     updateApiKeyStatusUI();
     renderHistoryList();
   </script>
